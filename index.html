@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sistema de Conciliação Contábil × Financeira · Protheus</title>
+<title>Sistema de Conciliação Contábil · Protheus</title>
 <style>
 :root{
   color-scheme: light;
@@ -101,13 +101,33 @@ ol.steps{margin:6px 0 0;padding-left:20px} ol.steps li{margin:4px 0}
 .drop b{display:block;margin:8px 0 2px;font-size:15px}
 .drop .st{font-size:12.5px;color:var(--ink2);min-height:38px;margin-top:6px}
 .drop.ok .st{color:var(--goodtext)}
-.drop input{display:none}
+.drop input[type=file]{display:none}
 .msg{border-radius:10px;padding:10px 14px;font-size:13px;margin:10px 0}
 .msg.err{background:color-mix(in srgb,var(--critical) 12%,transparent);color:var(--ink)}
 .priv{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink2);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
 .howto{margin-top:18px;font-size:13px;color:var(--ink2)}
 .howto summary{cursor:pointer;color:var(--ink);font-weight:600}
 .hidden{display:none!important}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 0}
+.mode{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:16px 18px;cursor:pointer;transition:border-color .1s,box-shadow .1s}
+.mode:hover{border-color:var(--axis)}
+.mode.on{border-color:var(--pos);box-shadow:0 0 0 3px color-mix(in srgb,var(--pos) 14%,transparent)}
+.mode input{position:absolute;opacity:0;pointer-events:none}
+.mode-ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--chip);color:var(--ink)}
+.mode.on .mode-ic{background:var(--pos);color:#fff}
+.mode-tx{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--ink2)}
+.mode-tx b{color:var(--ink);font-size:15px}
+.mode-req{font-size:12px;margin-top:4px;color:var(--ink2)}
+.mode.on .mode-req{color:var(--pos)}
+.drop.saldos{cursor:default;border-style:solid;border-color:var(--border)}
+.drop.saldos:hover{background:var(--surface)}
+.sfields{display:flex;gap:10px;margin-top:12px;text-align:left}
+.sfields label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink2)}
+.sfields input{background:var(--page);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;text-align:right;font-variant-numeric:tabular-nums}
+.msg.info{background:color-mix(in srgb,var(--pos) 10%,transparent);color:var(--ink)}
+.drop .st a{color:var(--pos)}
+.fbox{display:contents}
+@media (max-width:900px){.modes{grid-template-columns:1fr}}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.pend,.drops{grid-template-columns:1fr}}
 @media print{:root,:root[data-theme="dark"]{color-scheme:light;--page:#fff;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.12);--pos:#257de0;--neg:#ec4647;--goodtext:#006c10;--just:#257de0;--neutral:#a8a8a8;--chip:#f0f0ee}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}.wrap{padding:0;max-width:none}.kpis{grid-template-columns:repeat(4,1fr)}.grid2{grid-template-columns:1.25fr 1fr}.pend{grid-template-columns:repeat(2,1fr)}.tt,#upload{display:none!important}@page{size:A4 landscape;margin:10mm}.btn,.filters,.tabs,.pager,.ms{display:none!important}.tblwrap{max-height:none}.card{break-inside:auto}.pcard,.kpi,tr{break-inside:avoid}body{zoom:.78}.tblwrap{border:none}}
 </style>
@@ -529,13 +549,39 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 <div class="wrap" id="upload">
   <div style="display:flex;justify-content:flex-end"><button class="btn themeBtn" title="Alternar entre tema claro e escuro">◐ Tema</button></div>
   <div class="hero">
-    <h1>Conciliação Contábil × Financeira</h1>
-    <p class="sub">Contas a Receber no Protheus: cruza o razão da conta de clientes com o relatório de baixas do financeiro.</p>
-    <div class="drops">
+    <h1>Conciliação Contábil</h1>
+    <p class="sub">Contas a Receber no Protheus. Escolha o tipo de conciliação e anexe os arquivos.</p>
+
+    <div class="modes" role="radiogroup" aria-label="Tipo de conciliação">
+      <label class="mode on" data-mode="fin">
+        <input type="radio" name="mode" value="fin" checked>
+        <span class="mode-ic">⇄</span>
+        <span class="mode-tx"><b>Conciliação contábil × financeira</b>
+          <span>Cruza o razão da conta de clientes com o relatório de baixas do financeiro, título a título.</span>
+          <span class="mode-req">Arquivos: Razão + Relatório financeiro</span></span>
+      </label>
+      <label class="mode" data-mode="cont">
+        <input type="radio" name="mode" value="cont">
+        <span class="mode-ic">⚖</span>
+        <span class="mode-tx"><b>Conciliação contábil</b>
+          <span>Confronta débitos e créditos da conta por título e monta a composição do saldo, com os títulos em aberto e os lançamentos atípicos.</span>
+          <span class="mode-req">Arquivos: Razão (um ou mais meses) · saldos do balancete opcionais</span></span>
+      </label>
+    </div>
+
+    <div class="drops" id="drops">
       <label class="drop" id="dRaz"><input type="file" multiple accept=".xlsx,.xls,.xlsm,.csv">
-        <div class="ic">📒</div><b>Razão contábil</b><div class="muted" style="font-size:12.5px">Razão da conta de clientes (CTBR400), exportado em Excel</div><div class="st">Clique ou arraste o arquivo aqui</div></label>
+        <div class="ic">📒</div><b>Razão contábil</b><div class="muted hint" id="dRazHint" style="font-size:12.5px">Razão da conta de clientes (CTBR400), exportado em Excel</div><div class="st">Clique ou arraste o arquivo aqui</div></label>
       <label class="drop" id="dFin"><input type="file" multiple accept=".xlsx,.xls,.xlsm,.csv">
         <div class="ic">💰</div><b>Relatório financeiro</b><div class="muted" style="font-size:12.5px">Relação de baixas do Contas a Receber, exportada em Excel</div><div class="st">Clique ou arraste o arquivo aqui</div></label>
+      <div class="drop saldos" id="dSaldo">
+        <div class="ic">🧾</div><b>Saldos do balancete <span class="muted" style="font-weight:400">(opcional)</span></b>
+        <div class="muted" style="font-size:12.5px">Com eles o sistema fecha a prova do saldo da conta</div>
+        <div class="sfields">
+          <label>Saldo inicial<input type="text" id="siIn" inputmode="decimal" placeholder="ex.: 1.234.567,89"></label>
+          <label>Saldo final<input type="text" id="sfIn" inputmode="decimal" placeholder="ex.: 1.837.145,29"></label>
+        </div>
+      </div>
     </div>
     <div id="upMsg"></div>
     <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
@@ -544,14 +590,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     </div>
     <details class="howto">
       <summary>Quais colunas o sistema espera?</summary>
-      <p><b>Razão:</b> Data Lancamento, Filial Origem, Lote, Historico, Debito, Credito. Opcionais: Cod Conta Masc, Descricao da Conta, Documento, Contra Partida, Classe de Valor.</p>
-      <p><b>Financeiro:</b> Prefixo, No. Titulo, Parcela, Tipo, Nome cli/forn, DT Baixa, Valor Baixa, Banco, Histórico. Opcionais: Juros + multa (ou Juros), Descontos, Valores acessórios, Vlr.Titulo. As linhas "Nome da filial: XX - …" definem a filial dos títulos seguintes.</p>
-      <p>A ordem das colunas não importa, e os nomes são reconhecidos sem diferenciar maiúsculas, acentos ou espaços. Você pode arrastar os dois arquivos juntos em qualquer um dos quadros: o sistema identifica qual é qual.</p>
+      <p><b>Razão:</b> Data Lancamento, Filial Origem, Lote, Historico, Debito, Credito. Opcionais: Cod Conta Masc, Descricao da Conta, Documento, Contra Partida, Classe de Valor. Na conciliação contábil, você pode anexar vários meses de razão; eles são somados.</p>
+      <p><b>Financeiro:</b> Prefixo, No. Titulo, Parcela, Tipo, Nome cli/forn, DT Baixa, Valor Baixa, Banco, Histórico. Opcionais: Juros + multa (ou Juros), Descontos, Valores acessórios. As linhas "Nome da filial: XX - …" definem a filial dos títulos seguintes.</p>
+      <p><b>Saldos:</b> no formato brasileiro (1.234,56). Saldo devedor é positivo; se o saldo for credor, use o sinal de menos.</p>
+      <p>A ordem das colunas não importa, e os nomes são reconhecidos sem diferenciar maiúsculas, acentos ou espaços. Você pode arrastar vários arquivos juntos: o sistema identifica qual é qual.</p>
     </details>
   </div>
 </div>
 
-<!-- ================= DASHBOARD ================= -->
+<!-- ================= DASHBOARD FINANCEIRA ================= -->
 <div class="wrap hidden" id="dash">
 <header>
   <div>
@@ -560,9 +607,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     <div class="chips" id="hChips"></div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button class="btn" id="newBtn">↺ Nova conciliação</button>
+    <button class="btn newBtn">↺ Nova conciliação</button>
     <button class="btn themeBtn" title="Alternar entre tema claro e escuro">◐ Tema</button>
-    <button class="btn" id="printBtn" title="Imprimir o painel ou salvar em PDF">Imprimir / PDF</button>
+    <button class="btn printBtn" title="Imprimir o painel ou salvar em PDF">Imprimir / PDF</button>
   </div>
 </header>
 
@@ -594,29 +641,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 <section class="card">
   <h2>Detalhe por lançamento</h2>
   <p class="lede">Cada linha do razão com o status e o título correspondente no financeiro. Na segunda aba estão os itens que só existem no financeiro.</p>
-  <div class="tabs">
-    <button class="tab on" data-tab="raz">Linhas do razão</button>
-    <button class="tab" data-tab="fin">Só no financeiro (<span id="nfo"></span>)</button>
-  </div>
-  <div class="filters">
-    <div class="ms" id="msSt"></div>
-    <div class="ms" id="msFil"></div>
-    <div class="ms" id="msLote"></div>
-    <input type="search" id="fQ" placeholder="Buscar título, cliente, histórico…">
-    <button class="btn ghost" id="clear">Limpar filtros</button>
-    <div class="ms exp" id="expMenu">
-      <button class="btn primary" id="expBtn">⭳ Exportar / Imprimir ▾</button>
-      <div class="panel">
-        <button class="mi" data-fmt="csv"><b>CSV</b><span>Texto separado por ponto e vírgula</span></button>
-        <button class="mi" data-fmt="xlsx"><b>Excel (.xlsx)</b><span>Planilha com valores numéricos, totais e resumo</span></button>
-        <button class="mi" data-fmt="pdf"><b>PDF</b><span>Relatório em paisagem, com filtros e totais</span></button>
-        <button class="mi" data-fmt="print"><b>Imprimir</b><span>Só o relatório filtrado</span></button>
-      </div>
-    </div>
-  </div>
-  <div class="activef" id="activef"></div>
-  <div class="tblwrap"><table id="tbl"></table></div>
-  <div class="pager"><span id="cnt"></span><span><button class="btn" id="prev">‹</button> <span id="pg"></span> <button class="btn" id="next">›</button></span></div>
+  <div id="tblFin"></div>
 </section>
 
 <section class="card">
@@ -637,6 +662,79 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 </section>
 <p class="foot" id="foot"></p>
 </div>
+<!-- ================= DASHBOARD CONTÁBIL ================= -->
+<div class="wrap hidden" id="dashC">
+<header>
+  <div>
+    <h1>Conciliação Contábil</h1>
+    <p class="sub" id="cSub"></p>
+    <div class="chips" id="cChips"></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn newBtn">↺ Nova conciliação</button>
+    <button class="btn themeBtn" title="Alternar entre tema claro e escuro">◐ Tema</button>
+    <button class="btn printBtn" title="Imprimir o painel ou salvar em PDF">Imprimir / PDF</button>
+  </div>
+</header>
+
+<section class="kpis" id="cKpis"></section>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Prova do saldo</h2>
+    <p class="lede">Saldo inicial + débitos − créditos, decomposto entre os títulos do período e o que vem de períodos anteriores.</p>
+    <table id="cProva"></table>
+  </section>
+  <section class="card">
+    <h2>Situação dos títulos faturados no período</h2>
+    <p class="lede">Valor faturado (débito) por situação do título, com o número de títulos ao lado de cada barra.</p>
+    <div id="cSit"></div>
+    <div style="margin-top:18px">
+      <h2 style="font-size:15px">Saldo em aberto por antiguidade</h2>
+      <p class="lede" id="cAgeLede" style="margin-bottom:8px"></p>
+      <div id="cAge"></div>
+    </div>
+  </section>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <h2>Maiores saldos em aberto por cliente</h2>
+    <p class="lede">Clientes agrupados pela Classe de Valor (raiz do CNPJ).</p>
+    <table id="cCli"></table>
+  </section>
+  <section class="card">
+    <h2>Movimento da conta no período</h2>
+    <p class="lede">Débitos e créditos por natureza do lançamento e lote.</p>
+    <table id="cMov"></table>
+  </section>
+</div>
+
+<section class="card">
+  <h2>O que precisa ser tratado</h2>
+  <p class="lede">Em vermelho, o que distorce o saldo. Em laranja e roxo, o que pede verificação. Em cinza, informações para a conferência do saldo.</p>
+  <div class="pend" id="cPend"></div>
+</section>
+
+<section class="card">
+  <h2>Detalhe</h2>
+  <p class="lede">A visão por título mostra débitos, créditos e saldo de cada nota. A visão por lançamento traz cada linha do razão com a situação do título a que pertence.</p>
+  <div id="tblCont"></div>
+</section>
+
+<section class="card">
+  <h2>Como a conciliação contábil é feita</h2>
+  <ol class="steps">
+    <li><b>Chave:</b> o número do título é extraído do histórico de cada lançamento (<code>FAT CF NF-</code>, <code>BX DESC NF-</code>, <code>BX TIT-</code>, <code>COMP</code>, <code>DEV. REF NF-</code>, <code>CANC. LIQ.</code>, retenções <code>ISS/IRRF … NF</code>). Todos os lançamentos do mesmo título são somados.</li>
+    <li><b>Situação do título faturado no período:</b> liquidado (débito = créditos), baixa parcial, em aberto, ou crédito maior que débito. Este último indica baixa em excesso ou em duplicidade, por exemplo devolução + compensação da mesma nota.</li>
+    <li><b>Títulos de períodos anteriores:</b> baixas de notas que não foram faturadas no período analisado. Elas reduzem o saldo que veio do período anterior; confira com a posição de títulos a receber (FINR130) do mês anterior.</li>
+    <li><b>Prova do saldo:</b> com os saldos do balancete, o sistema confere saldo inicial + débitos − créditos = saldo final e mostra quanto do saldo final são títulos do período e quanto vem de períodos anteriores.</li>
+    <li><b>Antiguidade:</b> calculada pela data do faturamento até a data-base, que é o último lançamento do razão.</li>
+  </ol>
+</section>
+<p class="foot" id="cFoot"></p>
+</div>
+
 <div class="tt" id="tt"></div>
 
 <script>
@@ -658,7 +756,6 @@ function applyTheme(th){document.documentElement.dataset.theme=th;document.query
 let THEME='light'; try{THEME=localStorage.getItem('conc_theme')==='dark'?'dark':'light'}catch(e){}
 applyTheme(THEME);
 document.querySelectorAll('.themeBtn').forEach(b=>b.onclick=()=>{THEME=THEME==='dark'?'light':'dark';applyTheme(THEME);try{localStorage.setItem('conc_theme',THEME)}catch(e){}});
-document.getElementById('printBtn').onclick=()=>window.print();
 
 function toNum(v){
   if(v==null||v==='') return 0; if(typeof v==='number') return isFinite(v)?v:0;
@@ -853,12 +950,20 @@ const STATUS = {
   'Atenção':{c:'var(--serious)',i:'⚠'},
   'Estorno (efeito zero)':{c:'var(--neutral)',i:'↺'},
   'Fora do escopo':{c:'var(--neutral)',i:'–'},
+  'Liquidado':{c:'var(--good)',i:'✓'},
+  'Liquidado c/ diferença':{c:'var(--just)',i:'ⓘ'},
+  'Em aberto':{c:'var(--pos)',i:'○'},
+  'Baixa parcial':{c:'var(--div)',i:'◐'},
+  'Crédito maior que débito':{c:'var(--critical)',i:'!'},
+  'Débito sem faturamento':{c:'var(--serious)',i:'⚠'},
+  'Título de período anterior':{c:'var(--neutral)',i:'↩'},
+  'Sem título identificado':{c:'var(--serious)',i:'?'},
 };
-const ST_ORDER=Object.keys(STATUS);
+const ST_ORDER=['Conciliado','Conciliado c/ justificativa','Divergente','Pendente','Atenção','Estorno (efeito zero)','Fora do escopo'];
 const badge = s => `<span class="badge" style="background:color-mix(in srgb, ${STATUS[s].c} 16%, transparent)"><span class="dot" style="background:${STATUS[s].c}"></span>${STATUS[s].i} ${esc(s)}</span>`;
 
 function renderDash(rf,ff){
-  const R=parseRaz(rf), F=parseFin(ff);
+  const R=[].concat(...rf.map(parseRaz)), F=parseFin(ff);
   if(!R.length) throw new Error('O razão não tem lançamentos válidos (com data e histórico).');
   if(!F.length) throw new Error('O relatório financeiro não tem baixas válidas (com título e data de baixa).');
   const res=reconcile(R,F); const {pool,FP,FO,bridge}=res;
@@ -871,10 +976,10 @@ function renderDash(rf,ff){
   S.title=`Conciliação Contábil × Financeira · ${cdesc[0]||'Clientes'}${contas.length===1?' ('+contas[0]+')':''} · ${perLbl}`;
   document.getElementById('hSub').innerHTML=`Conta <b>${esc(contas.join(', ')||'—')} · ${esc(cdesc.join(', ')||'')}</b>, vista a partir do razão · ${perLbl}`;
   const fils=[...res.finFils].sort();
-  document.getElementById('hChips').innerHTML=[`Razão: ${R.length.toLocaleString('pt-BR')} lançamentos (${fdt(dmin)} a ${fdt(dmax)})`,`Financeiro: ${F.length.toLocaleString('pt-BR')} baixas · filiais ${fils.join(', ')}`,`Arquivos: ${rf.name} · ${ff.name}`,'ERP Protheus']
+  document.getElementById('hChips').innerHTML=[`Razão: ${R.length.toLocaleString('pt-BR')} lançamentos (${fdt(dmin)} a ${fdt(dmax)})`,`Financeiro: ${F.length.toLocaleString('pt-BR')} baixas · filiais ${fils.join(', ')}`,`Arquivos: ${rf.map(f=>f.name).join(' · ')} · ${ff.name}`,'ERP Protheus']
     .map(t=>`<span class="chip">${esc(t)}</span>`).join('');
   document.title=S.title;
-  document.getElementById('foot').textContent=`Processado neste navegador em ${new Date().toLocaleString('pt-BR')}. Fontes: ${rf.name} e ${ff.name}. Valores em R$.`;
+  document.getElementById('foot').textContent=`Processado neste navegador em ${new Date().toLocaleString('pt-BR')}. Fontes: ${rf.map(f=>f.name).join(', ')} e ${ff.name}. Valores em R$.`;
 
   // numbers
   const credBx=sumBy(pool,r=>r.val);
@@ -955,7 +1060,7 @@ function renderDash(rf,ff){
   document.getElementById('pend').innerHTML = cards.length ? cards.map(c=>`<div class="pcard ${c.cls||''}"><div class="top"><b>${c.t}</b><span class="amt">${brl(c.v)}</span></div><div class="muted" style="font-size:12px">${esc(c.q)}</div>${c.p.startsWith('<ul>')?c.p:`<p>${c.p}</p>`}<div class="act"><b>Ação:</b> ${c.a}</div></div>`).join('')
     : `<div class="okbox"><b class="good">✓ Nenhuma pendência.</b> Todas as baixas do razão têm correspondência no financeiro.</div>`;
 
-  setupTable();
+  mountFinTable(R,FO,S.title);
 }
 
 function drawBridge(steps,diff){
@@ -1002,165 +1107,391 @@ function drawStatus(rows){
     h.addEventListener('mouseleave',hideTT);});
 }
 
-// ================== detail table, filters, exports ==================
-let TB=null;
-function MultiSelect(el,label,opts,onChange){
-  const sel=new Set();
-  el.innerHTML=`<button class="btn" type="button"><span class="lb"></span><span>▾</span></button><div class="panel">${opts.map(o=>`<label><input type="checkbox" value="${esc(o.v)}"> ${esc(o.t)}<span class="n" data-v="${esc(o.v)}"></span></label>`).join('')}<div class="acts"><button type="button" data-a="all">Selecionar todos</button><button type="button" data-a="none">Limpar</button></div></div>`;
+// ================== generic detail table (filters + exports) ==================
+function MultiSelect(el,label,opts,sel,onChange){
+  el.innerHTML=`<button class="btn" type="button"><span class="lb"></span><span>▾</span></button><div class="panel">${opts.map(o=>`<label><input type="checkbox" value="${esc(o.v)}" ${sel.has(o.v)?'checked':''}> ${esc(o.t)}<span class="n" data-v="${esc(o.v)}"></span></label>`).join('')}<div class="acts"><button type="button" data-a="all">Selecionar todos</button><button type="button" data-a="none">Limpar</button></div></div>`;
   const btn=el.querySelector('.btn'), lb=el.querySelector('.lb');
-  const upd=()=>{lb.innerHTML= sel.size===0||sel.size===opts.length ? `${label}: todos` : sel.size===1 ? `${label}: ${esc(opts.find(o=>o.v===[...sel][0]).t)}` : `${label} <span class="cnt">${sel.size}</span>`;};
+  const upd=()=>{lb.innerHTML= sel.size===0||sel.size===opts.length ? `${label}: todos` : sel.size===1 ? `${label}: ${esc((opts.find(o=>o.v===[...sel][0])||{t:''}).t)}` : `${label} <span class="cnt">${sel.size}</span>`;};
   btn.onclick=e=>{e.stopPropagation();document.querySelectorAll('.ms.open').forEach(m=>m!==el&&m.classList.remove('open'));el.classList.toggle('open')};
   el.querySelector('.panel').addEventListener('click',e=>e.stopPropagation());
   el.querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.value):sel.delete(c.value);upd();onChange()});
   el.querySelectorAll('.acts button').forEach(b=>b.onclick=()=>{const all=b.dataset.a==='all';el.querySelectorAll('input').forEach(c=>{c.checked=all;all?sel.add(c.value):sel.delete(c.value)});upd();onChange()});
   upd();
-  return {has:v=>sel.size===0||sel.has(v),reset(){sel.clear();el.querySelectorAll('input').forEach(c=>c.checked=false);upd()},
-    counts(fn){el.querySelectorAll('.n').forEach(s=>s.textContent=fn(s.dataset.v).toLocaleString('pt-BR'))},
-    desc(){return sel.size===0?null:`${label}: ${[...sel].map(v=>opts.find(o=>o.v===v).t).join(', ')}`},
-    show(on){el.style.display=on?'':'none'}};
+  return {counts(fn){el.querySelectorAll('.n').forEach(s=>s.textContent=fn(s.dataset.v).toLocaleString('pt-BR'))}};
 }
 document.addEventListener('click',()=>document.querySelectorAll('.ms.open').forEach(m=>m.classList.remove('open')));
+const fmtCell=(c,r)=>{const v=c.v(r);return c.m?(v==null||(v===0&&!c.nt)?'':num(v)):(v??'')};
+const stamp=()=>new Date().toLocaleString('pt-BR');
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
-const COLS={
-  raz:[
-    {h:'Linha',v:r=>r.l,n:1,w:12},{h:'Data',v:r=>fdt(r.dt),w:17},{h:'Filial',v:r=>r.fil,w:9},{h:'Lote',v:r=>r.lote,w:15},
-    {h:'Histórico (razão)',v:r=>r.hist,w:58},{h:'Classe valor',v:r=>r.cv||'',w:20},
-    {h:'Débito',v:r=>r.deb,m:1,w:20},{h:'Crédito',v:r=>r.cred,m:1,w:20},
-    {h:'Título no financeiro',v:r=>r.fin?`${r.fin.pref}-${r.fin.tit}${r.fin.parc?'/'+r.fin.parc:''} ${r.fin.tipo}`:'',w:28},
-    {h:'Cliente (financeiro)',v:r=>r.fin?r.fin.nome:'',w:30},{h:'Banco',v:r=>r.fin?(r.fin.banco||''):'',w:9},
-    {h:'Vlr. baixa fin.',v:r=>r.fin?r.fin.vb:null,m:1,w:20},{h:'Diferença',v:r=>r.fin&&Math.abs(r.dif)>0.004?r.dif:null,m:1,nt:1,w:16},
-    {h:'Status',v:r=>r.st,w:26},{h:'Observação',v:r=>r.obs,w:80}],
-  fin:[
-    {h:'Linha fin.',v:r=>r.l,n:1,w:10},{h:'Data baixa',v:r=>fdt(r.dt),w:16},{h:'Filial',v:r=>r.fil,w:9},
-    {h:'Título',v:r=>`${r.pref}-${r.tit}${r.parc?'/'+r.parc:''}`,w:22},{h:'Tipo',v:r=>r.tipo,w:8},{h:'Cliente',v:r=>r.nome,w:30},
-    {h:'Histórico (financeiro)',v:r=>r.hist,w:34},{h:'Valor baixa',v:r=>r.vb,m:1,w:18},{h:'Status',v:()=>'Pendente',w:14},{h:'Observação',v:r=>r.obs,w:80}]
-};
-const fmt=(c,r)=>{const v=c.v(r);return c.m?(v==null||(v===0&&!c.nt)?'':num(v)):(v??'')};
-
-function setupTable(){
-  const R=S.R, FO=S.FO; let tab='raz', page=0, cur=[]; const PS=100;
-  const tbl=document.getElementById('tbl'), fQ=document.getElementById('fQ');
-  document.getElementById('nfo').textContent=FO.length;
-  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab==='raz'));
-  const re=()=>{page=0;render()};
-  const msSt=MultiSelect(document.getElementById('msSt'),'Status',ST_ORDER.filter(s=>R.some(r=>r.st===s)).map(s=>({v:s,t:s})),re);
-  const filsAll=[...new Set([...R.map(r=>r.fil),...FO.map(x=>x.fil)])].sort();
-  const msFil=MultiSelect(document.getElementById('msFil'),'Filial',filsAll.map(s=>({v:s,t:'Filial '+s})),re);
-  const lotes=[...new Set(R.map(r=>r.lote))].sort();
-  const lname=l=>{const evs=R.filter(r=>r.lote===l).map(r=>r.ev);const top=evs.sort((a,b)=>evs.filter(x=>x===b).length-evs.filter(x=>x===a).length)[0];return `${l} · ${({FAT:'Faturamento',DEV:'Devoluções','BX DESC':'Baixas','BX TIT':'Baixas',COMP:'Baixas','CANC LIQ':'Baixas'}[top]||'Outros')}`};
-  const msLote=MultiSelect(document.getElementById('msLote'),'Lote',lotes.map(l=>({v:l,t:lname(l)})),re);
-  msSt.show(true);msLote.show(true); fQ.value='';
-  const qOk=(r,q)=>!q||(tab==='raz'? (r.hist+' '+(r.fin?r.fin.tit+' '+r.fin.nome+' '+r.fin.hist:'')+' '+(r.cv||'')) : (r.tit+' '+r.nome+' '+r.hist)).toUpperCase().includes(q);
-  function filtered(skip){const q=fQ.value.trim().toUpperCase();
-    if(tab==='fin') return FO.filter(r=>(skip==='fil'||msFil.has(r.fil))&&qOk(r,q));
-    return R.filter(r=>(skip==='st'||msSt.has(r.st))&&(skip==='fil'||msFil.has(r.fil))&&(skip==='lote'||msLote.has(r.lote))&&qOk(r,q));}
-  function filterDesc(){const p=[]; (tab==='raz'?[msSt,msFil,msLote]:[msFil]).forEach(m=>{const d=m.desc();if(d)p.push(d)}); if(fQ.value.trim()) p.push(`Busca: "${fQ.value.trim()}"`); return p;}
-  function render(){
-    cur=filtered(); const pages=Math.max(1,Math.ceil(cur.length/PS)); page=Math.min(page,pages-1);
-    const sl=cur.slice(page*PS,page*PS+PS);
-    if(tab==='raz'){
-      tbl.innerHTML='<tr><th>Linha</th><th>Data</th><th>Fil.</th><th>Lote</th><th>Histórico (razão)</th><th>Classe valor</th><th class="n">Débito</th><th class="n">Crédito</th><th>Título no financeiro</th><th class="n">Vlr. baixa fin.</th><th class="n">Dif.</th><th>Status</th><th>Observação</th></tr>'+
-      sl.map(r=>`<tr><td class="muted">${r.l}</td><td>${fdt(r.dt)}</td><td>${esc(r.fil)}</td><td>${esc(r.lote)}</td><td>${esc(r.hist)}</td><td class="muted">${esc(r.cv)}</td><td class="n">${r.deb?num(r.deb):''}</td><td class="n">${r.cred?num(r.cred):''}</td>
-      <td>${r.fin?`${esc(r.fin.pref)}-${esc(r.fin.tit)}${r.fin.parc?'/'+esc(r.fin.parc):''} ${esc(r.fin.tipo)}<br><span class="muted">${esc(r.fin.nome)} · banco ${esc(r.fin.banco||'—')} · linha ${r.fin.l}</span>`:''}</td>
-      <td class="n">${r.fin?num(r.fin.vb):''}</td><td class="n">${r.fin&&Math.abs(r.dif)>0.004?num(r.dif):''}</td><td>${badge(r.st)}</td><td class="muted" style="min-width:240px">${esc(r.obs)}</td></tr>`).join('');
-    } else {
-      tbl.innerHTML='<tr><th>Linha fin.</th><th>Data baixa</th><th>Fil.</th><th>Título</th><th>Tipo</th><th>Cliente</th><th>Histórico (financeiro)</th><th class="n">Valor baixa</th><th>Status</th><th>Observação</th></tr>'+
-      sl.map(r=>`<tr><td class="muted">${r.l}</td><td>${fdt(r.dt)}</td><td>${esc(r.fil)}</td><td>${esc(r.pref)}-${esc(r.tit)}${r.parc?'/'+esc(r.parc):''}</td><td>${esc(r.tipo)}</td><td>${esc(r.nome)}</td><td>${esc(r.hist)}</td><td class="n">${num(r.vb)}</td><td>${badge('Pendente')}</td><td class="muted" style="min-width:240px">${esc(r.obs)}</td></tr>`).join('');
-    }
-    if(!cur.length) tbl.insertAdjacentHTML('beforeend',`<tr><td colspan="13" class="muted" style="padding:24px;text-align:center">Nenhum lançamento com esses filtros.</td></tr>`);
-    const tot=sumBy(cur,r=>tab==='raz'?r.cred-r.deb:r.vb);
-    document.getElementById('cnt').textContent=`${cur.length.toLocaleString('pt-BR')} linhas · ${tab==='raz'?'saldo (crédito − débito)':'total'} ${brl(tot)}`;
-    document.getElementById('pg').textContent=`${page+1} / ${pages}`;
-    if(tab==='raz'){const a=filtered('st');msSt.counts(v=>a.filter(r=>r.st===v).length);const b=filtered('lote');msLote.counts(v=>b.filter(r=>r.lote===v).length);}
-    const c=filtered('fil');msFil.counts(v=>c.filter(r=>r.fil===v).length);
-    document.getElementById('activef').innerHTML=filterDesc().map(x=>`<span class="chip">${esc(x)}</span>`).join('');
+/* cfg = {title, tabs:[{id,label,rows,cols,filters:[{label,get,order?,fmt?}],search:r=>str,totalLabel,total:r=>num,status:r=>str,file,sheet}]} */
+function mountTable(root,cfg){
+  const PS=100; let ti=0, page=0, cur=[];
+  const state=cfg.tabs.map(t=>({sel:t.filters.map(()=>new Set()),q:''}));
+  root.innerHTML=`<div class="tabs">${cfg.tabs.map((t,i)=>`<button class="tab ${i?'':'on'}" data-i="${i}">${esc(t.label)} (${t.rows.length.toLocaleString('pt-BR')})</button>`).join('')}</div>
+   <div class="filters"><span class="fbox"></span><input type="search" placeholder="Buscar título, cliente, histórico…"><button class="btn ghost clr">Limpar filtros</button>
+     <div class="ms exp"><button class="btn primary expBtn">⭳ Exportar / Imprimir ▾</button><div class="panel">
+       <button class="mi" data-fmt="csv"><b>CSV</b><span>Texto separado por ponto e vírgula</span></button>
+       <button class="mi" data-fmt="xlsx"><b>Excel (.xlsx)</b><span>Planilha com valores numéricos, totais e resumo</span></button>
+       <button class="mi" data-fmt="pdf"><b>PDF</b><span>Relatório em paisagem, com filtros e totais</span></button>
+       <button class="mi" data-fmt="print"><b>Imprimir</b><span>Só o relatório filtrado</span></button></div></div></div>
+   <div class="activef"></div><div class="tblwrap"><table></table></div>
+   <div class="pager"><span class="cnt"></span><span><button class="btn prev">‹</button> <span class="pg"></span> <button class="btn next">›</button></span></div>`;
+  const $=s=>root.querySelector(s); const fbox=$('.fbox'), fq=$('input[type=search]'), tbl=$('table');
+  let ms=[];
+  const T=()=>cfg.tabs[ti], ST=()=>state[ti];
+  function filtered(skip){
+    const t=T(), s=ST(), q=s.q.trim().toUpperCase();
+    return t.rows.filter(r=>t.filters.every((f,i)=>i===skip||s.sel[i].size===0||s.sel[i].has(String(f.get(r))))&&(!q||t.search(r).toUpperCase().includes(q)));
   }
-  fQ.oninput=re;
-  document.getElementById('clear').onclick=()=>{[msSt,msFil,msLote].forEach(m=>m.reset());fQ.value='';re()};
-  document.getElementById('prev').onclick=()=>{page=Math.max(0,page-1);render()};
-  document.getElementById('next').onclick=()=>{page++;render()};
-  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');tab=b.dataset.tab;msSt.show(tab==='raz');msLote.show(tab==='raz');re()});
-  TB={get tab(){return tab},get cur(){return cur},filterDesc};
-  render();
+  function desc(){const t=T(),s=ST(),p=[];t.filters.forEach((f,i)=>{if(s.sel[i].size)p.push(`${f.label}: ${[...s.sel[i]].map(v=>f.fmt?f.fmt(v):v).join(', ')}`)});if(s.q.trim())p.push(`Busca: "${s.q.trim()}"`);return p}
+  function buildFilters(){
+    const t=T(), s=ST();
+    fbox.innerHTML=t.filters.map(()=>'<div class="ms"></div>').join(''); fbox.style.display='contents';
+    ms=t.filters.map((f,i)=>{
+      let vals=[...new Set(t.rows.map(r=>String(f.get(r))))];
+      vals = f.order? f.order.filter(v=>vals.includes(v)).concat(vals.filter(v=>!f.order.includes(v))) : vals.sort();
+      return MultiSelect(fbox.children[i],f.label,vals.map(v=>({v,t:f.fmt?f.fmt(v):v})),s.sel[i],()=>{page=0;render()});
+    });
+    fq.value=s.q;
+  }
+  function render(){
+    const t=T(), vc=t.cols.filter(c=>!c.hide); cur=filtered(-1); const pages=Math.max(1,Math.ceil(cur.length/PS)); page=Math.min(page,pages-1);
+    const sl=cur.slice(page*PS,page*PS+PS);
+    tbl.innerHTML=`<tr>${vc.map(c=>`<th class="${c.m||c.n?'n':''}">${esc(c.h)}</th>`).join('')}</tr>`+
+      sl.map(r=>`<tr>${vc.map(c=>c.html?`<td class="${c.cls||''}">${c.html(r)}</td>`:c.badge?`<td>${badge(c.v(r))}</td>`:`<td class="${c.m||c.n?'n':''} ${c.muted?'muted':''}" ${c.minw?`style="min-width:${c.minw}px"`:''}>${esc(fmtCell(c,r))}</td>`).join('')}</tr>`).join('');
+    if(!cur.length) tbl.insertAdjacentHTML('beforeend',`<tr><td colspan="${vc.length}" class="muted" style="padding:24px;text-align:center">Nenhum registro com esses filtros.</td></tr>`);
+    $('.cnt').textContent=`${cur.length.toLocaleString('pt-BR')} linhas · ${t.totalLabel} ${brl(sumBy(cur,t.total))}`;
+    $('.pg').textContent=`${page+1} / ${pages}`;
+    t.filters.forEach((f,i)=>{const a=filtered(i);ms[i].counts(v=>a.filter(r=>String(f.get(r))===v).length)});
+    $('.activef').innerHTML=desc().map(x=>`<span class="chip">${esc(x)}</span>`).join('');
+  }
+  fq.oninput=()=>{ST().q=fq.value;page=0;render()};
+  $('.clr').onclick=()=>{ST().sel.forEach(s=>s.clear());ST().q='';buildFilters();page=0;render()};
+  $('.prev').onclick=()=>{page=Math.max(0,page-1);render()};
+  $('.next').onclick=()=>{page++;render()};
+  root.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{root.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');ti=+b.dataset.i;page=0;buildFilters();render()});
+  // exports
+  const exp=root.querySelector('.ms.exp');
+  root.querySelector('.expBtn').onclick=e=>{e.stopPropagation();document.querySelectorAll('.ms.open').forEach(m=>m!==exp&&m.classList.remove('open'));exp.classList.toggle('open')};
+  const sub=()=>T().label+' · '+(desc().join(' · ')||'Sem filtros');
+  const fname=ext=>`${T().file}.${ext}`;
+  const totals=()=>T().cols.map(c=>c.m&&!c.nt?sumBy(cur,r=>c.v(r)||0):null);
+  const stColor=s=>({'Pendente':[200,40,40],'Crédito maior que débito':[200,40,40],'Atenção':[200,100,40],'Débito sem faturamento':[200,100,40],'Sem título identificado':[200,100,40],'Divergente':[140,60,190],'Baixa parcial':[140,60,190],'Em aberto':[37,125,224],'Conciliado':[0,108,16],'Conciliado c/ justificativa':[37,125,224],'Liquidado':[0,108,16],'Liquidado c/ diferença':[37,125,224]})[s]||[110,110,110];
+  const EXP={
+    csv(){const cols=T().cols,q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+      const lines=[cols.map(c=>q(c.h)).join(';'),...cur.map(r=>cols.map(c=>q(fmtCell(c,r))).join(';'))];
+      const t=totals();lines.push(cols.map((c,i)=>q(i===0?'TOTAL':t[i]!=null?num(t[i]):'')).join(';'));
+      download(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),fname('csv'))},
+    xlsx(){const cols=T().cols;
+      const aoa=[[cfg.title()],[sub()],[`Gerado em ${stamp()} · ${cur.length} linhas`],[],cols.map(c=>c.h)];
+      cur.forEach(r=>aoa.push(cols.map(c=>{const v=c.v(r);return c.m?(v==null?'':v):v})));
+      const first=6,last=5+cur.length; aoa.push(cols.map((c,i)=>i===0?'TOTAL':''));
+      const ws=XLSX.utils.aoa_to_sheet(aoa); const t=totals();
+      cols.forEach((c,i)=>{const col=XLSX.utils.encode_col(i);
+        if(c.m&&!c.nt&&cur.length) ws[col+(last+1)]={t:'n',f:`SUM(${col}${first}:${col}${last})`,v:t[i],z:'#,##0.00'};
+        if(c.m) for(let r0=first-1;r0<=last;r0++){const ref=XLSX.utils.encode_cell({r:r0,c:i});if(ws[ref]&&ws[ref].t==='n')ws[ref].z='#,##0.00'}});
+      ws['!cols']=cols.map(c=>({wch:Math.round(c.w*0.55)+4}));
+      if(cur.length) ws['!autofilter']={ref:`A5:${XLSX.utils.encode_col(cols.length-1)}${last}`};
+      const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,T().sheet);
+      const res=[[`Resumo por ${T().statusLabel||'status'}`],[],[T().statusLabel||'Status','Qtde',T().totalLabel]];
+      const g={};cur.forEach(r=>{const s=T().status(r);g[s]=g[s]||[0,0];g[s][0]++;g[s][1]+=T().total(r)});
+      Object.entries(g).forEach(([s,[n,v]])=>res.push([s,n,v]));
+      const ws2=XLSX.utils.aoa_to_sheet(res);ws2['!cols']=[{wch:32},{wch:8},{wch:22}];
+      Object.keys(ws2).forEach(k=>{if(/^C\d/.test(k)&&ws2[k].t==='n')ws2[k].z='#,##0.00'});
+      XLSX.utils.book_append_sheet(wb,ws2,'Resumo');
+      XLSX.writeFile(wb,fname('xlsx'),{compression:true})},
+    pdf(){const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+      const cols=T().cols;doc.setFontSize(12);doc.setFont(undefined,'bold');doc.text(doc.splitTextToSize(cfg.title(),280),10,12);
+      doc.setFont(undefined,'normal');doc.setFontSize(8.5);doc.setTextColor(100);doc.text(doc.splitTextToSize(sub(),275),10,17);
+      const t=totals(), Wt=sumBy(cols,c=>c.w);
+      doc.autoTable({startY:23,head:[cols.map(c=>c.h)],body:cur.map(r=>cols.map(c=>String(fmtCell(c,r)))),
+        foot:[cols.map((c,i)=>i===0?'TOTAL':t[i]!=null?num(t[i]):'')],showFoot:'lastPage',
+        styles:{fontSize:6.2,cellPadding:1.1,overflow:'linebreak',valign:'top'},headStyles:{fillColor:[40,40,40],fontSize:6.5},footStyles:{fillColor:[235,235,235],textColor:20,fontStyle:'bold'},
+        alternateRowStyles:{fillColor:[248,248,248]},margin:{left:8,right:8,top:12,bottom:12},
+        columnStyles:Object.fromEntries(cols.map((c,i)=>[i,{cellWidth:c.w*281/Wt,halign:c.m||c.n?'right':'left'}])),
+        didParseCell:d=>{if(d.section==='body'&&cols[d.column.index].badge){d.cell.styles.fontStyle='bold';d.cell.styles.textColor=stColor(d.cell.raw)}},
+        didDrawPage:()=>{doc.setFontSize(7);doc.setTextColor(130);doc.text(`Gerado em ${stamp()} · ${cur.length} linhas · página ${doc.internal.getNumberOfPages()}`,8,doc.internal.pageSize.height-5)}});
+      doc.save(fname('pdf'))},
+    print(){const cols=T().cols,t=totals();
+      const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(cfg.title())}</title><style>
+        @page{size:A4 landscape;margin:10mm}body{font:9px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#111;margin:0}
+        h1{font-size:13px;margin:0 0 2px}p{margin:0 0 8px;color:#555}table{width:100%;border-collapse:collapse}
+        th{background:#282828;color:#fff;text-align:left;padding:3px 4px;font-size:8.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{border-bottom:1px solid #ddd;padding:3px 4px;vertical-align:top}
+        .n{text-align:right;white-space:nowrap}thead{display:table-header-group}tfoot td{font-weight:bold;background:#eee;border-top:1px solid #999}</style></head><body>
+        <h1>${esc(cfg.title())}</h1><p>${esc(sub())} · Gerado em ${stamp()} · ${cur.length} linhas</p>
+        <table><thead><tr>${cols.map(c=>`<th class="${c.m||c.n?'n':''}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>
+        ${cur.map(r=>`<tr>${cols.map(c=>{const v=fmtCell(c,r);return c.badge?`<td style="font-weight:600;color:rgb(${stColor(v).join(',')})">${esc(v)}</td>`:`<td class="${c.m||c.n?'n':''}">${esc(v)}</td>`}).join('')}</tr>`).join('')}
+        </tbody><tfoot><tr>${cols.map((c,i)=>`<td class="${c.m?'n':''}">${i===0?'TOTAL':t[i]!=null?num(t[i]):''}</td>`).join('')}</tr></tfoot></table></body></html>`;
+      const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+      f.contentDocument.open();f.contentDocument.write(html);f.contentDocument.close();
+      setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),1500)},300)}
+  };
+  exp.querySelectorAll('.mi').forEach(b=>b.onclick=e=>{e.stopPropagation();exp.classList.remove('open');
+    if(!cur.length){$('.cnt').textContent='Nada para exportar: nenhum registro com esses filtros.';return}
+    try{EXP[b.dataset.fmt]()}catch(err){console.error(err)}});
+  buildFilters(); render();
+  return {EXP,get cur(){return cur}};
 }
 
-// exports
-const stamp=()=>new Date().toLocaleString('pt-BR');
-const subT=()=>(TB.tab==='raz'?'Linhas do razão':'Itens só no financeiro')+' · '+(TB.filterDesc().join(' · ')||'Sem filtros');
-const fname=ext=>`conciliacao_${TB.tab==='raz'?'razao':'so_financeiro'}.${ext}`;
-const totals=()=>COLS[TB.tab].map(c=>c.m&&!c.nt?sumBy(TB.cur,r=>c.v(r)||0):null);
-function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-const EXP={
-  csv(){const cols=COLS[TB.tab],cur=TB.cur,q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-    const lines=[cols.map(c=>q(c.h)).join(';'),...cur.map(r=>cols.map(c=>q(fmt(c,r))).join(';'))];
-    const t=totals();lines.push(cols.map((c,i)=>q(i===0?'TOTAL':t[i]!=null?num(t[i]):'')).join(';'));
-    download(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),fname('csv'))},
-  xlsx(){const cols=COLS[TB.tab],cur=TB.cur;
-    const aoa=[[S.title],[subT()],[`Gerado em ${stamp()} · ${cur.length} linhas`],[],cols.map(c=>c.h)];
-    cur.forEach(r=>aoa.push(cols.map(c=>{const v=c.v(r);return c.m?(v==null?'':v):v})));
-    const first=6,last=5+cur.length; aoa.push(cols.map((c,i)=>i===0?'TOTAL':''));
-    const ws=XLSX.utils.aoa_to_sheet(aoa); const t=totals();
-    cols.forEach((c,i)=>{const col=XLSX.utils.encode_col(i);
-      if(c.m&&!c.nt&&cur.length) ws[col+(last+1)]={t:'n',f:`SUM(${col}${first}:${col}${last})`,v:t[i],z:'#,##0.00'};
-      if(c.m) for(let r0=first-1;r0<=last;r0++){const ref=XLSX.utils.encode_cell({r:r0,c:i});if(ws[ref]&&ws[ref].t==='n')ws[ref].z='#,##0.00'}});
-    ws['!cols']=cols.map(c=>({wch:Math.round(c.w*0.55)+4}));
-    if(cur.length) ws['!autofilter']={ref:`A5:${XLSX.utils.encode_col(cols.length-1)}${last}`};
-    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,TB.tab==='raz'?'Razao':'So no financeiro');
-    const res=[['Resumo por status'],[],['Status','Qtde','Débito','Crédito','Crédito − Débito']];
-    (TB.tab==='raz'?ST_ORDER:['Pendente']).forEach(s=>{const a=TB.tab==='raz'?cur.filter(r=>r.st===s):cur;if(a.length)res.push([s,a.length,sumBy(a,r=>r.deb||0),sumBy(a,r=>TB.tab==='raz'?r.cred:r.vb),sumBy(a,r=>TB.tab==='raz'?r.cred-r.deb:r.vb)])});
-    const ws2=XLSX.utils.aoa_to_sheet(res);ws2['!cols']=[{wch:30},{wch:8},{wch:16},{wch:16},{wch:18}];
-    Object.keys(ws2).forEach(k=>{if(k[0]!=='!'&&ws2[k].t==='n'&&!/^B\d/.test(k))ws2[k].z='#,##0.00'});
-    XLSX.utils.book_append_sheet(wb,ws2,'Resumo');
-    XLSX.writeFile(wb,fname('xlsx'),{compression:true})},
-  pdf(){const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
-    const cols=COLS[TB.tab],cur=TB.cur;doc.setFontSize(12);doc.setFont(undefined,'bold');doc.text(doc.splitTextToSize(S.title,280),10,12);
-    doc.setFont(undefined,'normal');doc.setFontSize(8.5);doc.setTextColor(100);doc.text(doc.splitTextToSize(subT(),275),10,17);
-    const t=totals(), Wt=sumBy(cols,c=>c.w);
-    doc.autoTable({startY:23,head:[cols.map(c=>c.h)],body:cur.map(r=>cols.map(c=>String(fmt(c,r)))),
-      foot:[cols.map((c,i)=>i===0?'TOTAL':t[i]!=null?num(t[i]):'')],showFoot:'lastPage',
-      styles:{fontSize:6.2,cellPadding:1.1,overflow:'linebreak',valign:'top'},headStyles:{fillColor:[40,40,40],fontSize:6.5},footStyles:{fillColor:[235,235,235],textColor:20,fontStyle:'bold'},
-      alternateRowStyles:{fillColor:[248,248,248]},margin:{left:8,right:8,top:12,bottom:12},
-      columnStyles:Object.fromEntries(cols.map((c,i)=>[i,{cellWidth:c.w*281/Wt,halign:c.m||c.n?'right':'left'}])),
-      didParseCell:d=>{if(d.section==='body'&&cols[d.column.index].h==='Status'){const s=d.cell.raw;d.cell.styles.fontStyle='bold';
-        d.cell.styles.textColor= s==='Pendente'?[200,40,40]:s==='Atenção'?[200,100,40]:s==='Divergente'?[140,60,190]:s.startsWith('Conciliado')?[0,108,16]:[110,110,110]}},
-      didDrawPage:()=>{doc.setFontSize(7);doc.setTextColor(130);doc.text(`Gerado em ${stamp()} · ${cur.length} linhas · página ${doc.internal.getNumberOfPages()}`,8,doc.internal.pageSize.height-5)}});
-    doc.save(fname('pdf'))},
-  print(){const cols=COLS[TB.tab],cur=TB.cur,t=totals();
-    const cls=v=>v==='Pendente'?'s-p':v==='Atenção'?'s-a':v==='Divergente'?'s-d':String(v).startsWith('Conciliado')?'s-ok':'';
-    const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(S.title)}</title><style>
-      @page{size:A4 landscape;margin:10mm}body{font:9px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#111;margin:0}
-      h1{font-size:13px;margin:0 0 2px}p{margin:0 0 8px;color:#555}table{width:100%;border-collapse:collapse}
-      th{background:#282828;color:#fff;text-align:left;padding:3px 4px;font-size:8.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{border-bottom:1px solid #ddd;padding:3px 4px;vertical-align:top}
-      .n{text-align:right;white-space:nowrap}thead{display:table-header-group}tfoot td{font-weight:bold;background:#eee;border-top:1px solid #999}
-      .s-p{color:#c82828;font-weight:600}.s-a{color:#c86428;font-weight:600}.s-d{color:#8c3cbe;font-weight:600}.s-ok{color:#006c10;font-weight:600}</style></head><body>
-      <h1>${esc(S.title)}</h1><p>${esc(subT())} · Gerado em ${stamp()} · ${cur.length} linhas</p>
-      <table><thead><tr>${cols.map(c=>`<th class="${c.m||c.n?'n':''}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>
-      ${cur.map(r=>`<tr>${cols.map(c=>{const v=fmt(c,r);return `<td class="${c.h==='Status'?cls(v):(c.m||c.n?'n':'')}">${esc(v)}</td>`}).join('')}</tr>`).join('')}
-      </tbody><tfoot><tr>${cols.map((c,i)=>`<td class="${c.m?'n':''}">${i===0?'TOTAL':t[i]!=null?num(t[i]):''}</td>`).join('')}</tr></tfoot></table></body></html>`;
-    const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
-    f.contentDocument.open();f.contentDocument.write(html);f.contentDocument.close();
-    setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),1500)},300)}
-};
-const expMenu=document.getElementById('expMenu');
-document.getElementById('expBtn').onclick=e=>{e.stopPropagation();document.querySelectorAll('.ms.open').forEach(m=>m!==expMenu&&m.classList.remove('open'));expMenu.classList.toggle('open')};
-expMenu.querySelectorAll('.mi').forEach(b=>b.onclick=e=>{e.stopPropagation();expMenu.classList.remove('open');
-  if(!TB||!TB.cur.length){document.getElementById('cnt').textContent='Nada para exportar: nenhum lançamento com esses filtros.';return}
-  try{EXP[b.dataset.fmt]()}catch(err){console.error(err)}});
+// ================== conciliação contábil (somente razão) ==================
+function nameOf(h){
+  let m;
+  if(m=h.match(/^(?:FAT\s+\w*\s*NF|BX DESC NF)-\d+-\w+-(.*)$/)) return m[1];
+  if(m=h.match(/^BX TIT-\d+-\w*-(.*)$/)) return m[1];
+  if(m=h.match(/^COMP\s+\S+\s+(?:NF|NCC|RA|DP|FT)?\s*\d{2}\s+(.*)$/)) return m[1];
+  if(m=h.match(/^DEV\.?\s?RE[FM]\s+NF[- ](?:\w{3}-)?\d+-(?:\w{3}-)?([^-]+)/)) return m[1];
+  if(m=h.match(/^CANC\.?\s*LIQ\.?\s*\d+\/?(.*)$/)) return m[1];
+  if(m=h.match(/NF\s*\d{6,9}-\w{1,3}-(.*)$/)) return m[1];
+  return '';
+}
+const AGE=[['0–30 dias',30],['31–60 dias',60],['61–90 dias',90],['91–180 dias',180],['Mais de 180 dias',1e9]];
+const EVLBL={FAT:'Faturamento',DEV:'Devolução','BX DESC':'Baixa (BX DESC)','BX TIT':'Baixa (BX TIT)',COMP:'Compensação','CANC LIQ':'Cancelamento de baixa',OUTROS:'Outros'};
+
+function contabil(R){
+  const byKey=new Map(), noKey=[];
+  R.forEach(r=>{
+    r.name=nameOf(r.hist).trim();
+    if(/^(ISS|IRRF|PIS|COFINS|CSLL|INSS|CSRF)\b/i.test(r.hist)) r.ret=true;
+    if(r.num==null){noKey.push(r);return}
+    const k=String(r.num);
+    if(!byKey.has(k)) byKey.set(k,{key:k,num:r.num,lines:[],D:0,C:0,Dfat:0,fatDt:null,fil:null,serie:null,cvs:new Set(),names:{},evs:new Set(),flags:[]});
+    const t=byKey.get(k); t.lines.push(r); r.t=t;
+    t.D+=r.deb; t.C+=r.cred; t.evs.add(r.ev); if(r.cv&&!r.ret) t.cvs.add(r.cv);
+    if(r.name) t.names[r.name]=(t.names[r.name]||0)+(r.ev==='FAT'?10:1);
+    if(r.ev==='FAT'){t.Dfat+=r.deb; if(!t.fatDt||r.dt<t.fatDt)t.fatDt=r.dt; t.fil=r.fil; t.serie=r.pref;}
+    if(!t.fil) t.fil=r.fil; if(!t.serie&&r.pref) t.serie=r.pref;
+  });
+  noKey.forEach(r=>{const t={key:'L'+r.l,num:null,lines:[r],D:r.deb,C:r.cred,Dfat:0,fatDt:null,fil:r.fil,serie:'',cvs:new Set(r.cv?[r.cv]:[]),names:{[r.name||'']:1},evs:new Set([r.ev]),flags:[],noKey:true};r.t=t;byKey.set(t.key,t)});
+  const T=[...byKey.values()];
+  const dataBase=R.reduce((a,r)=>r.dt>a?r.dt:a,R[0].dt);
+  const days=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+  T.forEach(t=>{
+    t.D=Math.round(t.D*100)/100; t.C=Math.round(t.C*100)/100; t.Dfat=Math.round(t.Dfat*100)/100;
+    t.saldo=Math.round((t.D-t.C)*100)/100;
+    t.nome=Object.entries(t.names).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).find(Boolean)||'';
+    t.cv=[...t.cvs][0]||'';
+    const z=Math.abs(t.saldo)<0.005;
+    if(t.noKey) t.st='Sem título identificado';
+    else if(t.Dfat>0) t.st= z?'Liquidado' : (t.C>0.005&&Math.abs(t.saldo)<=Math.min(100,t.Dfat*0.01))?'Liquidado c/ diferença' : t.saldo<0?'Crédito maior que débito' : t.C<0.005?'Em aberto' : 'Baixa parcial';
+    else t.st= z?'Estorno (efeito zero)' : t.saldo<0?'Título de período anterior' : 'Débito sem faturamento';
+    if(t.noKey&&t.lines[0].ret) t.st='Sem título identificado';
+    // flags
+    const has=e=>t.evs.has(e);
+    if(t.st==='Crédito maior que débito'&&has('DEV')&&(has('COMP')||has('BX TIT')||has('BX DESC'))) t.flags.push({k:'dupdev',t:'Devolução e baixa/compensação da mesma nota: crédito em duplicidade (provável NCC compensada sem débito em Clientes; revisar LP 596).'});
+    else if(t.st==='Crédito maior que débito') t.flags.push({k:'excesso',t:`Créditos superam o faturamento em ${num(-t.saldo)}: baixa em excesso ou lançada em duplicidade.`});
+    if(t.lines.some(r=>/^DEV\.?\s?REM/i.test(r.hist))&&t.Dfat<0.005) t.flags.push({k:'rem',t:'Devolução de remessa creditando Clientes sem faturamento correspondente: verificar se a remessa original debitou a conta.'});
+    if(t.st==='Liquidado c/ diferença') t.flags.push({k:'difp',t: t.saldo<0?`Créditos ${num(-t.saldo)} acima do faturado: provável juros/multa baixados na conta Clientes (deveriam ir para receita financeira).`:`Faltam ${num(t.saldo)} para liquidar: provável desconto/abatimento não contabilizado na conta Clientes.`});
+    if(t.cvs.size>1) t.flags.push({k:'cv',t:`Classe de valor diferente entre os lançamentos do título (${[...t.cvs].join(', ')}).`});
+    t.lines.filter(r=>r.ev==='CANC LIQ').forEach(c=>{if(!t.lines.some(r=>r!==c&&cents(r.cred)===cents(c.deb)&&c.deb>0)) t.flags.push({k:'canc',t:`Cancelamento de baixa (${num(c.deb)}) sem baixa de mesmo valor no período.`})});
+    const seen={};t.lines.filter(r=>r.ev!=='BX DESC').forEach(r=>{const k=[r.ev,r.dt,cents(r.val),r.hist].join('|');(seen[k]=seen[k]||[]).push(r)});
+    const nCanc=v=>t.lines.filter(r=>r.ev==='CANC LIQ'&&cents(r.deb)===v).length;
+    Object.values(seen).filter(a=>a.length-(a[0].val>0?nCanc(cents(a[0].val)):0)>1).forEach(a=>{t.flags.push({k:'dupl',t:`${a.length} lançamentos idênticos (${EVLBL[a[0].ev]||a[0].ev}, ${fdt(a[0].dt)}, ${num(Math.abs(a[0].val))}): possível duplicidade.`});a.forEach(r=>r.dupl=true)});
+    if(t.st==='Débito sem faturamento') t.flags.push({k:'debsf',t:'Débito na conta sem faturamento do título no período: verificar a origem do lançamento.'});
+    if(t.st==='Título de período anterior') t.flags.push({k:'ant',t:'Baixa de título faturado antes do período: reduz o saldo que veio do período anterior.'});
+    t.obs=t.flags.map(f=>f.t).join(' ')|| ({'Liquidado':'Faturamento totalmente baixado no período.','Em aberto':'Faturado e ainda sem baixa: compõe o saldo da conta.','Baixa parcial':`Baixado parcialmente; resta ${num(t.saldo)} em aberto.`,'Estorno (efeito zero)':'Lançamentos do título se anulam no período.','Sem título identificado':'Histórico sem número de título reconhecível: conferir manualmente.'}[t.st]||'');
+    if(t.saldo>0.005&&t.fatDt){t.dias=days(t.fatDt,dataBase);t.faixa=AGE.find(a=>t.dias<=a[1])[0];} else {t.dias=null;t.faixa='';}
+  });
+  R.forEach(r=>{ const o=[]; if(!r.cv) o.push('Sem classe de valor.'); if(r.dupl) o.push('Lançamento repetido no mesmo título.'); r.cobs=o.join(' ')||r.t.obs; });
+  return {T,dataBase};
+}
+
+function drawBars(elId,rows,unit){
+  const W=500,rowH=38,padL=205,padR=125,H=Math.max(1,rows.length)*rowH+6; const max=Math.max(1,...rows.map(r=>r.v)); const tot=sumBy(rows,x=>x.v)||1;
+  let g='';
+  rows.forEach((r,i)=>{const y=i*rowH, cy=y+rowH/2, w=r.v>0?Math.max(3,(W-padL-padR)*r.v/max):0, bh=16, rr=Math.min(4,w/2);
+    g+=`<text x="${padL-10}" y="${cy+4}" text-anchor="end" font-size="12.5" fill="var(--ink)">${esc(r.label)}</text>`;
+    if(w) g+=`<path d="M${padL},${cy-bh/2} H${padL+w-rr} Q${padL+w},${cy-bh/2} ${padL+w},${cy-bh/2+rr} V${cy+bh/2-rr} Q${padL+w},${cy+bh/2} ${padL+w-rr},${cy+bh/2} H${padL} Z" fill="${r.color}"/>`;
+    g+=`<text x="${padL+w+8}" y="${cy+4}" font-size="12" fill="var(--ink2)" style="font-variant-numeric:tabular-nums">${short(r.v)} · ${r.n}</text>`;
+    g+=`<rect class="hit" data-i="${i}" x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"/>`;});
+  g+=`<line x1="${padL}" x2="${padL}" y1="2" y2="${H-4}" stroke="var(--axis)"/>`;
+  const el=document.getElementById(elId);
+  el.innerHTML=rows.length?`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">${g}</svg>`:'<p class="muted">Nada a mostrar.</p>';
+  el.querySelectorAll('.hit').forEach(h=>{const r=rows[+h.dataset.i];
+    h.addEventListener('mousemove',e=>showTT(e,`<b>${esc(r.label)}</b><br>${r.n} ${unit}<br>${brl(r.v)}<br><span class="muted">${(r.v/tot*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}% do total</span>`));
+    h.addEventListener('mouseleave',hideTT);});
+}
+
+function movTable(R,fatLotes){
+  const cat=r=>({FAT:'Faturamento',DEV:'Devoluções','BX DESC':'Baixas (BX DESC)','BX TIT':'Baixas (BX TIT)',COMP:'Compensações (COMP)','CANC LIQ':'Cancelamentos de baixa'}[r.ev] || (fatLotes.has(r.lote)?'Retenções / outros do faturamento':'Outros'));
+  const mv={};R.forEach(r=>{const k=cat(r)+'|'+r.lote;mv[k]=mv[k]||{n:0,d:0,c:0};mv[k].n++;mv[k].d+=r.deb;mv[k].c+=r.cred});
+  let t='<tr><th>Natureza · lote</th><th class="n">Qtde</th><th class="n">Débito</th><th class="n">Crédito</th></tr>';
+  Object.entries(mv).sort((a,b)=>a[0].split('|')[1].localeCompare(b[0].split('|')[1])||b[1].n-a[1].n).forEach(([k,v])=>{const [c,l]=k.split('|');t+=`<tr><td>${esc(c)} <span class="muted">· ${esc(l)}</span></td><td class="n">${v.n}</td><td class="n">${num(v.d)}</td><td class="n">${num(v.c)}</td></tr>`});
+  const D=sumBy(R,r=>r.deb),C=sumBy(R,r=>r.cred);
+  t+=`<tr><td><b>Total da conta</b></td><td class="n"><b>${R.length}</b></td><td class="n"><b>${num(D)}</b></td><td class="n"><b>${num(C)}</b></td></tr>`;
+  t+=`<tr><td colspan="4" class="muted">Movimento líquido: <b style="color:var(--ink)">${brl(D-C)}</b> (${D>=C?'aumento':'redução'} do saldo).</td></tr>`;
+  return t;
+}
+
+function headerInfo(R){
+  const ym={};R.forEach(r=>{const k=r.dt.slice(0,7);ym[k]=(ym[k]||0)+1});
+  const months=Object.keys(ym).sort(); const lbl=k=>`${MESES[+k.slice(5)-1]}/${k.slice(0,4)}`;
+  const perLbl=months.length===1?lbl(months[0]):`${lbl(months[0])} a ${lbl(months[months.length-1])}`;
+  const contas=[...new Set(R.map(r=>r.conta).filter(Boolean))]; const cdesc=[...new Set(R.map(r=>r.cdesc).filter(Boolean))];
+  const dmin=R.reduce((a,r)=>r.dt<a?r.dt:a,R[0].dt), dmax=R.reduce((a,r)=>r.dt>a?r.dt:a,R[0].dt);
+  return {perLbl,contas,cdesc,dmin,dmax};
+}
+
+function renderContabil(rfs,SI,SF){
+  const R=[].concat(...rfs.map(parseRaz));
+  if(!R.length) throw new Error('O razão não tem lançamentos válidos (com data e histórico).');
+  const {T,dataBase}=contabil(R);
+  const H=headerInfo(R);
+  const title=`Conciliação Contábil · ${H.cdesc[0]||'Clientes'}${H.contas.length===1?' ('+H.contas[0]+')':''} · ${H.perLbl}`;
+  document.title=title;
+  document.getElementById('cSub').innerHTML=`Conta <b>${esc(H.contas.join(', ')||'—')} · ${esc(H.cdesc.join(', '))}</b> · composição do saldo pelo razão · ${H.perLbl}`;
+  document.getElementById('cChips').innerHTML=[`Razão: ${R.length.toLocaleString('pt-BR')} lançamentos (${fdt(H.dmin)} a ${fdt(H.dmax)})`,`Data-base: ${fdt(dataBase)}`,`Arquivos: ${rfs.map(f=>f.name).join(' · ')}`,SI!=null?`Saldo inicial informado: ${brl(SI)}`:'Saldo inicial não informado','ERP Protheus']
+    .map(t=>`<span class="chip">${esc(t)}</span>`).join('');
+  document.getElementById('cFoot').textContent=`Processado neste navegador em ${stamp()}. Fontes: ${rfs.map(f=>f.name).join(', ')}. Valores em R$.`;
+
+  const D=sumBy(R,r=>r.deb), C=sumBy(R,r=>r.cred);
+  const per=T.filter(t=>t.Dfat>0), ant=T.filter(t=>t.Dfat<=0);
+  const fat=sumBy(per,t=>t.Dfat), liq=sumBy(per.filter(t=>t.st==='Liquidado'),t=>t.Dfat);
+  const abertos=per.filter(t=>t.saldo>0.005&&t.st!=='Liquidado c/ diferença'), sAberto=sumBy(abertos,t=>t.saldo);
+  const excesso=per.filter(t=>t.st==='Crédito maior que débito'), sExc=sumBy(excesso,t=>t.saldo);
+  const pdif=per.filter(t=>t.st==='Liquidado c/ diferença'), sPdif=sumBy(pdif,t=>t.saldo);
+  const sAnt=sumBy(ant,t=>t.saldo);
+  const flagged=T.filter(t=>t.flags.some(f=>!['ant','difp'].includes(f.k))||t.st==='Sem título identificado');
+  const attVal=sumBy(flagged,t=>Math.abs(t.saldo)||Math.abs(t.D)||Math.abs(t.C));
+  const SFc=SI!=null?SI+D-C:null, dif=(SFc!=null&&SF!=null)?Math.round((SF-SFc)*100)/100:null;
+  const prova = SI==null? 'Informe o saldo inicial para a prova do saldo' : SF==null? `Saldo final calculado: ${brl(SFc)}` : Math.abs(dif)<0.01? '<span class="good">✓ Prova do saldo fecha com o balancete</span>' : `<span style="color:var(--critical)">⚠ Diferença com o balancete: ${brl(dif)}</span>`;
+  document.getElementById('cKpis').innerHTML=`
+   <div class="kpi"><div class="lbl">Movimento líquido do período</div><div class="val">${short(D-C)}</div><div class="note">${prova}</div></div>
+   <div class="kpi"><div class="lbl">Títulos faturados no período</div><div class="val">${per.length.toLocaleString('pt-BR')}</div><div class="note">${short(fat)} · <span class="good">${fat?(liq/fat*100).toLocaleString('pt-BR',{maximumFractionDigits:1}):0}% liquidado</span></div></div>
+   <div class="kpi"><div class="lbl">Saldo em aberto dos títulos do período</div><div class="val">${short(sAberto)}</div><div class="note">${abertos.length.toLocaleString('pt-BR')} títulos em aberto ou parciais</div></div>
+   <div class="kpi"><div class="lbl">Pontos de atenção</div><div class="val" style="color:${flagged.length?'var(--critical)':'var(--goodtext)'}">${flagged.length?short(attVal):'Nenhum'}</div><div class="note">${flagged.length} título(s) ou lançamento(s)</div></div>`;
+
+  // prova do saldo
+  const row=(l,v,o={})=>`<tr${o.b?' style="font-weight:650"':''}><td>${l}</td><td class="n">${v==null?'<span class="muted">não informado</span>':(o.sign&&v>0?'+':'')+num(v)}</td></tr>`;
+  let p='<tr><th>Prova do saldo</th><th class="n">R$</th></tr>';
+  p+=row('Saldo inicial (balancete)',SI,{b:1})+row('(+) Débitos do período',D)+row('(−) Créditos do período',-C);
+  p+=row('= Saldo final calculado',SFc,{b:1});
+  if(SF!=null){p+=row('Saldo final do balancete',SF)+`<tr><td>Diferença</td><td class="n" style="font-weight:650;color:${Math.abs(dif||0)<0.01?'var(--goodtext)':'var(--critical)'}">${dif==null?'—':num(dif)}${dif!=null&&Math.abs(dif)<0.01?' ✓':''}</td></tr>`;}
+  p+='<tr><th style="padding-top:16px">Composição do saldo final</th><th class="n" style="padding-top:16px">R$</th></tr>';
+  p+=row(`Títulos do período em aberto ou parciais (${abertos.length})`,sAberto);
+  if(excesso.length) p+=row(`Títulos com crédito maior que débito (${excesso.length}) ⚠`,sExc,{sign:1});
+  if(pdif.length) p+=row(`Pequenas diferenças em títulos liquidados (${pdif.length})`,sPdif,{sign:1});
+  if(SI!=null){ p+=row(`Saldo vindo de períodos anteriores (saldo inicial ${ant.length?'− baixas de títulos anteriores':''})`,SI+sAnt); p+=row('= Saldo final',SFc,{b:1}); }
+  else { p+=row(`Baixas de títulos de períodos anteriores e outros (${ant.length})`,sAnt,{sign:1}); p+=row('= Movimento líquido do período',D-C,{b:1}); p+=`<tr><td colspan="2" class="muted">Sem o saldo inicial, a composição mostra só o movimento do período. Informe os saldos do balancete na tela inicial para fechar a prova.</td></tr>`; }
+  document.getElementById('cProva').innerHTML=p;
+
+  // situação chart
+  const so=['Liquidado','Liquidado c/ diferença','Baixa parcial','Em aberto','Crédito maior que débito'];
+  drawBars('cSit',so.map(s=>({label:`${STATUS[s].i} ${s}`,color:STATUS[s].c,n:per.filter(t=>t.st===s).length,v:sumBy(per.filter(t=>t.st===s),t=>t.Dfat)})).filter(r=>r.n),'títulos');
+  document.getElementById('cAgeLede').textContent=`Saldo dos títulos do período em aberto, pela data do faturamento até ${fdt(dataBase)}.`;
+  drawBars('cAge',AGE.map(([l])=>({label:l,color:'var(--pos)',n:abertos.filter(t=>t.faixa===l).length,v:sumBy(abertos.filter(t=>t.faixa===l),t=>t.saldo)})).filter(r=>r.n),'títulos');
+
+  // clientes
+  const cl={};abertos.forEach(t=>{const k=t.cv||t.nome||'—';cl[k]=cl[k]||{cv:t.cv,nomes:{},n:0,v:0};cl[k].n++;cl[k].v+=t.saldo;if(t.nome)cl[k].nomes[t.nome]=(cl[k].nomes[t.nome]||0)+1});
+  const cle=Object.values(cl).sort((a,b)=>b.v-a.v); const top=cle.slice(0,10);
+  document.getElementById('cCli').innerHTML='<tr><th>Cliente</th><th>Classe valor</th><th class="n">Títulos</th><th class="n">Saldo em aberto</th></tr>'+
+    top.map(c=>`<tr><td>${esc(Object.entries(c.nomes).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0]||'—')}</td><td class="muted">${esc(c.cv||'—')}</td><td class="n">${c.n}</td><td class="n">${num(c.v)}</td></tr>`).join('')+
+    (cle.length>10?`<tr><td colspan="2" class="muted">Demais ${cle.length-10} clientes</td><td class="n">${sumBy(cle.slice(10),c=>c.n)}</td><td class="n">${num(sumBy(cle.slice(10),c=>c.v))}</td></tr>`:'')+
+    `<tr><td colspan="2"><b>Total em aberto</b></td><td class="n"><b>${abertos.length}</b></td><td class="n"><b>${num(sAberto)}</b></td></tr>`;
+  const fatLotes=new Set(R.filter(r=>r.ev==='FAT').map(r=>r.lote));
+  document.getElementById('cMov').innerHTML=movTable(R,fatLotes);
+
+  // cards
+  const list=(arr,f,n=4)=>`<ul>${arr.slice(0,n).map(x=>`<li>${esc(f(x))}</li>`).join('')}${arr.length>n?`<li>… e mais ${arr.length-n}</li>`:''}</ul>`;
+  const tl=t=>`${t.num??'—'}${t.serie?'-'+t.serie:''} · ${t.nome||'—'}`;
+  const byFlag=k=>T.filter(t=>t.flags.some(f=>f.k===k));
+  const cards=[];
+  if(SF!=null&&SI!=null&&Math.abs(dif)>=0.01) cards.push({t:'Saldo final não fecha com o balancete',v:Math.abs(dif),q:`Calculado ${brl(SFc)} × balancete ${brl(SF)}`,p:'<p>Saldo inicial + débitos − créditos do razão não chega ao saldo final informado. Pode faltar mês de razão, haver lançamento fora do período ou o saldo informado estar errado.</p>',a:'Conferir os saldos do balancete (CTBR040) e se o razão cobre todo o período.'});
+  if(excesso.length){const dd=byFlag('dupdev');cards.push({t:'Títulos com crédito maior que débito',v:-sExc,q:`${excesso.length} título(s)${dd.length?` · ${dd.length} com devolução + baixa/compensação`:''}`,
+    p:list(excesso,t=>`${tl(t)} · faturado ${num(t.Dfat)} · créditos ${num(t.C)} · excesso ${num(-t.saldo)}`),
+    a:dd.length?'A devolução já creditou Clientes e a compensação com a NCC creditou de novo. Revisar o <b>LP 596</b> (sequência NCC), reprocessar a contabilização e ajustar o período.':'Conferir as baixas do título: valor baixado acima do faturado ou baixa lançada duas vezes.'});}
+  if(pdif.length) cards.push({cls:'div',t:'Pequenas diferenças em títulos liquidados',v:sumBy(pdif,t=>Math.abs(t.saldo)),q:`${pdif.length} título(s) · diferença até 1% do faturado`,p:list(pdif,t=>`${tl(t)} · ${t.saldo<0?'crédito a maior':'falta'} ${num(Math.abs(t.saldo))}`),a:'Normalmente juros, multa ou desconto lançados na conta Clientes. Revisar o LP de baixa para levar esses valores às contas de resultado.'});
+  const dsf=T.filter(t=>t.st==='Débito sem faturamento');
+  if(dsf.length) cards.push({cls:'att',t:'Débitos sem faturamento no período',v:sumBy(dsf,t=>t.saldo),q:`${dsf.length} título(s)`,p:list(dsf,t=>`${tl(t)} · ${num(t.saldo)}`),a:'Verificar a origem: estorno de baixa de período anterior, lançamento manual ou faturamento em outro lote.'});
+  const rem=byFlag('rem'); if(rem.length) cards.push({cls:'att',t:'Devoluções de remessa creditando Clientes',v:sumBy(rem,t=>t.C),q:`${rem.length} título(s) sem faturamento na conta`,p:list(rem,t=>`${t.lines.find(r=>/^DEV\.?\s?REM/i.test(r.hist)).hist} · ${num(t.C)}`),a:'Remessas não geram título a receber. Confirmar se a remessa original debitou Clientes; senão, revisar o LP da devolução de remessa.'});
+  const dup=byFlag('dupl'); if(dup.length) cards.push({cls:'div',t:'Possíveis lançamentos em duplicidade',v:sumBy(dup,t=>sumBy(t.lines.filter(r=>r.dupl),r=>Math.abs(r.val))),q:`${dup.length} título(s)`,p:list(dup,t=>`${tl(t)} · ${t.flags.find(f=>f.k==='dupl').t}`),a:'Conferir no CTB se o lançamento foi gerado duas vezes (reprocessamento de contabilização).'});
+  const canc=byFlag('canc'); if(canc.length) cards.push({cls:'att',t:'Cancelamentos de baixa sem par',v:sumBy(canc,t=>sumBy(t.lines.filter(r=>r.ev==='CANC LIQ'),r=>r.deb)),q:`${canc.length} título(s)`,p:list(canc,t=>`${tl(t)}`),a:'Verificar se a baixa estornada é de período anterior ou se falta o lançamento da baixa.'});
+  const cvd=byFlag('cv'); if(cvd.length) cards.push({cls:'att',t:'Classe de valor divergente no mesmo título',v:sumBy(cvd,t=>t.D),q:`${cvd.length} título(s)`,p:list(cvd,t=>`${tl(t)} · ${[...t.cvs].join(' × ')}`),a:'Corrigir a classe de valor (cliente) no lançamento para não distorcer o saldo por cliente.'});
+  const nk=T.filter(t=>t.st==='Sem título identificado'), semcv=R.filter(r=>!r.cv);
+  if(nk.length||semcv.length) cards.push({cls:'att',t:'Lançamentos sem título ou sem classe de valor',v:sumBy(nk,t=>Math.abs(t.saldo))+sumBy(semcv.filter(r=>r.t&&!r.t.noKey),r=>Math.abs(r.val)),q:`${nk.length} sem título identificado · ${semcv.length} sem classe de valor`,p:list([...nk.map(t=>t.lines[0]),...semcv.filter(r=>!r.t.noKey)],r=>`${fdt(r.dt)} · ${r.hist} · ${num(Math.abs(r.val))}`),a:'Ajustar o histórico padrão ou a classe de valor no LP para que todo lançamento identifique título e cliente.'});
+  const antT=T.filter(t=>t.st==='Título de período anterior');
+  if(antT.length) cards.push({cls:'info',t:'Baixas de títulos de períodos anteriores',v:-sumBy(antT,t=>t.saldo),q:`${antT.length} título(s) faturados antes de ${fdt(H.dmin)}`,p:'<p>Essas baixas reduzem o saldo que veio do período anterior. Não são erro, mas precisam bater com a posição de títulos a receber do mês anterior.</p>',a:`Conferir com a posição de títulos a receber (FINR130) em ${fdt(new Date(new Date(H.dmin+'T12:00')-864e5).toISOString().slice(0,10))}, ou anexar o razão dos meses anteriores.`});
+  if(SI==null) cards.push({cls:'info',t:'Prova do saldo incompleta',v:D-C,q:'Saldos do balancete não informados',p:'<p>Sem o saldo inicial, não dá para fechar saldo inicial + movimento = saldo final nem separar o saldo que vem de períodos anteriores.</p>',a:'Informe o saldo inicial e o saldo final da conta (CTBR040) na tela inicial.'});
+  document.getElementById('cPend').innerHTML = cards.length ? cards.map(c=>`<div class="pcard ${c.cls||''}"><div class="top"><b>${c.t}</b><span class="amt">${brl(c.v)}</span></div><div class="muted" style="font-size:12px">${esc(c.q)}</div>${c.p.startsWith('<')?c.p:`<p>${c.p}</p>`}<div class="act"><b>Ação:</b> ${c.a}</div></div>`).join('')
+    : `<div class="okbox"><b class="good">✓ Nenhum ponto de atenção.</b> Todos os títulos estão consistentes.</div>`;
+
+  // detail
+  const ST_T=['Em aberto','Baixa parcial','Liquidado','Liquidado c/ diferença','Crédito maior que débito','Débito sem faturamento','Título de período anterior','Estorno (efeito zero)','Sem título identificado'];
+  const tituloTxt=t=>t.num!=null?`${t.num}${t.serie?'-'+t.serie:''}`:'—';
+  mountTable(document.getElementById('tblCont'),{title:()=>title,tabs:[
+    {label:'Por título',rows:T.sort((a,b)=>(a.fatDt||a.lines[0].dt).localeCompare(b.fatDt||b.lines[0].dt)),file:'conciliacao_contabil_titulos',sheet:'Titulos',
+      totalLabel:'saldo (débito − crédito)',total:t=>t.saldo,status:t=>t.st,statusLabel:'Situação',
+      search:t=>`${t.num} ${t.nome} ${t.cv} ${t.lines.map(r=>r.hist).join(' ')}`,
+      filters:[{label:'Situação',get:t=>t.st,order:ST_T},{label:'Filial',get:t=>t.fil,fmt:v=>'Filial '+v},{label:'Antiguidade',get:t=>t.faixa||'—',order:[...AGE.map(a=>a[0]),'—'],fmt:v=>v==='—'?'Sem saldo em aberto':v}],
+      cols:[{h:'Título',v:tituloTxt,w:20},{h:'Filial',v:t=>t.fil,w:9},{h:'Cliente',v:t=>t.nome,w:34},{h:'Classe valor',v:t=>t.cv,w:20,muted:1},
+        {h:'Faturamento',v:t=>fdt(t.fatDt),w:17},{h:'Débito',v:t=>t.D,m:1,w:20},{h:'Crédito',v:t=>t.C,m:1,w:20},{h:'Saldo',v:t=>t.saldo,m:1,nt:0,w:20},
+        {h:'Dias',v:t=>t.dias??'',n:1,w:9},{h:'Lanç.',v:t=>t.lines.length,n:1,w:9},{h:'Situação',v:t=>t.st,badge:1,w:28},{h:'Observação',v:t=>t.obs,w:80,muted:1,minw:260}]},
+    {label:'Por lançamento',rows:R,file:'conciliacao_contabil_lancamentos',sheet:'Lancamentos',
+      totalLabel:'saldo (débito − crédito)',total:r=>r.deb-r.cred,status:r=>r.t.st,statusLabel:'Situação do título',
+      search:r=>`${r.hist} ${r.cv} ${r.num??''}`,
+      filters:[{label:'Situação',get:r=>r.t.st,order:ST_T},{label:'Natureza',get:r=>EVLBL[r.ev]||r.ev},{label:'Filial',get:r=>r.fil,fmt:v=>'Filial '+v},{label:'Lote',get:r=>r.lote}],
+      cols:[{h:'Linha',v:r=>r.l,n:1,w:11},{h:'Data',v:r=>fdt(r.dt),w:17},{h:'Filial',v:r=>r.fil,w:9},{h:'Lote',v:r=>r.lote,w:14},{h:'Natureza',v:r=>EVLBL[r.ev]||r.ev,w:20},
+        {h:'Histórico',v:r=>r.hist,w:58},{h:'Classe valor',v:r=>r.cv,w:20,muted:1},{h:'Débito',v:r=>r.deb,m:1,w:20},{h:'Crédito',v:r=>r.cred,m:1,w:20},
+        {h:'Título',v:r=>r.t.num!=null?tituloTxt(r.t):'—',w:18},{h:'Situação do título',v:r=>r.t.st,badge:1,w:28},{h:'Observação',v:r=>r.cobs,w:70,muted:1,minw:240}]}
+  ]});
+  window.__C={R,T};
+}
+
+// ================== detail table for contábil × financeira ==================
+function mountFinTable(R,FO,title){
+  const finTxt=r=>r.fin?`${r.fin.pref}-${r.fin.tit}${r.fin.parc?'/'+r.fin.parc:''} ${r.fin.tipo}`:'';
+  mountTable(document.getElementById('tblFin'),{title:()=>title,tabs:[
+    {label:'Linhas do razão',rows:R,file:'conciliacao_razao',sheet:'Razao',totalLabel:'saldo (crédito − débito)',total:r=>r.cred-r.deb,status:r=>r.st,statusLabel:'Status',
+      search:r=>r.hist+' '+(r.fin?r.fin.tit+' '+r.fin.nome+' '+r.fin.hist:'')+' '+(r.cv||''),
+      filters:[{label:'Status',get:r=>r.st,order:ST_ORDER},{label:'Filial',get:r=>r.fil,fmt:v=>'Filial '+v},{label:'Lote',get:r=>r.lote}],
+      cols:[{h:'Linha',v:r=>r.l,n:1,w:12,muted:1},{h:'Data',v:r=>fdt(r.dt),w:17},{h:'Filial',v:r=>r.fil,w:9},{h:'Lote',v:r=>r.lote,w:15},
+        {h:'Histórico (razão)',v:r=>r.hist,w:58},{h:'Classe valor',v:r=>r.cv||'',w:20,muted:1},
+        {h:'Débito',v:r=>r.deb,m:1,w:20},{h:'Crédito',v:r=>r.cred,m:1,w:20},
+        {h:'Título no financeiro',v:finTxt,w:28,html:r=>r.fin?`${esc(finTxt(r))}<br><span class="muted">${esc(r.fin.nome)} · banco ${esc(r.fin.banco||'—')} · linha ${r.fin.l}</span>`:''},
+        {h:'Cliente (financeiro)',v:r=>r.fin?r.fin.nome:'',w:30,hide:1},{h:'Vlr. baixa fin.',v:r=>r.fin?r.fin.vb:null,m:1,w:20},
+        {h:'Diferença',v:r=>r.fin&&Math.abs(r.dif)>0.004?r.dif:null,m:1,nt:1,w:16},
+        {h:'Status',v:r=>r.st,badge:1,w:26},{h:'Observação',v:r=>r.obs,w:80,muted:1,minw:240}]},
+    {label:'Só no financeiro',rows:FO,file:'conciliacao_so_financeiro',sheet:'So no financeiro',totalLabel:'total',total:r=>r.vb,status:()=>'Pendente',statusLabel:'Status',
+      search:r=>r.tit+' '+r.nome+' '+r.hist,
+      filters:[{label:'Filial',get:r=>r.fil,fmt:v=>'Filial '+v},{label:'Tipo',get:r=>r.tipo}],
+      cols:[{h:'Linha fin.',v:r=>r.l,n:1,w:10,muted:1},{h:'Data baixa',v:r=>fdt(r.dt),w:16},{h:'Filial',v:r=>r.fil,w:9},
+        {h:'Título',v:r=>`${r.pref}-${r.tit}${r.parc?'/'+r.parc:''}`,w:22},{h:'Tipo',v:r=>r.tipo,w:8},{h:'Cliente',v:r=>r.nome,w:30},
+        {h:'Histórico (financeiro)',v:r=>r.hist,w:34},{h:'Valor baixa',v:r=>r.vb,m:1,w:18},{h:'Status',v:()=>'Pendente',badge:1,w:14},{h:'Observação',v:r=>r.obs,w:80,muted:1,minw:240}]}
+  ]});
+}
 
 // ================== upload flow ==================
-const files={raz:null,fin:null};
+let MODE='fin';
+const files={raz:[],fin:null};
 const msgEl=document.getElementById('upMsg');
-function setMsg(t){msgEl.innerHTML=t?`<div class="msg err">${esc(t)}</div>`:''}
+function setMsg(t,kind='err'){msgEl.innerHTML=t?`<div class="msg ${kind}">${esc(t)}</div>`:''}
+function setMode(m){
+  MODE=m;
+  document.querySelectorAll('.mode').forEach(x=>{x.classList.toggle('on',x.dataset.mode===m);x.querySelector('input').checked=x.dataset.mode===m});
+  document.getElementById('dFin').classList.toggle('hidden',m!=='fin');
+  document.getElementById('dSaldo').classList.toggle('hidden',m!=='cont');
+  document.getElementById('dRazHint').textContent= m==='cont'?'Razão da conta de clientes (CTBR400). Pode anexar mais de um mês.':'Razão da conta de clientes (CTBR400), exportado em Excel';
+  if(m==='fin'&&files.raz.length>1) files.raz=files.raz.slice(-1);
+  setMsg(''); refreshDrops();
+}
+document.querySelectorAll('.mode').forEach(x=>x.addEventListener('click',e=>{e.preventDefault();setMode(x.dataset.mode)}));
 function refreshDrops(){
-  [['raz','dRaz'],['fin','dFin']].forEach(([k,id])=>{const d=document.getElementById(id),f=files[k];d.classList.toggle('ok',!!f);
-    d.querySelector('.st').innerHTML=f?`✓ ${esc(f.name)}<br>${f.rows.length.toLocaleString('pt-BR')} linhas lidas · clique para trocar`:'Clique ou arraste o arquivo aqui'});
-  document.getElementById('go').disabled=!(files.raz&&files.fin);
+  const dr=document.getElementById('dRaz'), df=document.getElementById('dFin');
+  dr.classList.toggle('ok',files.raz.length>0); df.classList.toggle('ok',!!files.fin);
+  dr.querySelector('.st').innerHTML= files.raz.length? `✓ ${files.raz.map(f=>esc(f.name)).join('<br>✓ ')}<br>${sumBy(files.raz,f=>f.rows.length).toLocaleString('pt-BR')} linhas lidas · clique para ${MODE==='cont'?'adicionar outro mês':'trocar'} · <a href="#" class="rm">remover</a>` : 'Clique ou arraste o arquivo aqui';
+  df.querySelector('.st').innerHTML= files.fin? `✓ ${esc(files.fin.name)}<br>${files.fin.rows.length.toLocaleString('pt-BR')} linhas lidas · clique para trocar` : 'Clique ou arraste o arquivo aqui';
+  const rm=dr.querySelector('.rm'); if(rm) rm.onclick=e=>{e.preventDefault();e.stopPropagation();files.raz=[];refreshDrops()};
+  document.getElementById('go').disabled = MODE==='fin' ? !(files.raz.length&&files.fin) : !files.raz.length;
 }
 async function handle(list){
-  setMsg('');
+  setMsg(''); const notes=[];
   for(const file of list){
-    try{const f=await readFile(file); files[f.kind]=f;}catch(e){setMsg(e.message||String(e))}
+    try{const f=await readFile(file);
+      if(f.kind==='raz'){ if(MODE==='cont'){ if(!files.raz.some(x=>x.name===f.name)) files.raz.push(f); } else files.raz=[f]; }
+      else { files.fin=f; if(MODE==='cont') notes.push(`"${f.name}" é um relatório financeiro e não é usado na conciliação contábil.`); }
+    }catch(e){notes.push(e.message||String(e))}
   }
+  if(notes.length) setMsg(notes.join(' '), notes.every(n=>n.includes('não é usado'))?'info':'err');
   refreshDrops();
 }
 ['dRaz','dFin'].forEach(id=>{const d=document.getElementById(id),inp=d.querySelector('input');
@@ -1169,12 +1500,19 @@ async function handle(list){
   d.addEventListener('dragleave',()=>d.classList.remove('over'));
   d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');handle([...e.dataTransfer.files])});
 });
+const optNum=id=>{const s=document.getElementById(id).value.trim();return s===''?null:toNum(s)};
 document.getElementById('go').onclick=()=>{
-  try{ renderDash(files.raz,files.fin); document.getElementById('upload').classList.add('hidden'); document.getElementById('dash').classList.remove('hidden'); scrollTo(0,0); }
-  catch(e){console.error(e);setMsg(e.message||String(e))}
+  try{
+    if(MODE==='fin'){ renderDash(files.raz,files.fin); show('dash'); }
+    else { renderContabil(files.raz,optNum('siIn'),optNum('sfIn')); show('dashC'); }
+    scrollTo(0,0);
+  }catch(e){console.error(e);setMsg(e.message||String(e))}
 };
-document.getElementById('newBtn').onclick=()=>{files.raz=files.fin=null;S=null;TB=null;refreshDrops();setMsg('');document.getElementById('dash').classList.add('hidden');document.getElementById('upload').classList.remove('hidden');document.title='Sistema de Conciliação Contábil × Financeira · Protheus'};
-window.__test={readFile,parseRaz,parseFin,reconcile,files,get S(){return S}};
+function show(id){['upload','dash','dashC'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
+document.querySelectorAll('.newBtn').forEach(b=>b.onclick=()=>{files.raz=[];files.fin=null;S=null;refreshDrops();setMsg('');show('upload');document.title='Sistema de Conciliação Contábil · Protheus'});
+document.querySelectorAll('.printBtn').forEach(b=>b.onclick=()=>window.print());
+setMode('fin');
+window.__test={readFile,parseRaz,parseFin,reconcile,files,get S(){return S},setMode};
 </script>
 </body>
 </html>
