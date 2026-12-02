@@ -696,8 +696,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     <table id="cProva"></table>
   </section>
   <section class="card">
-    <h2>Situação dos títulos faturados no período</h2>
-    <p class="lede">Valor faturado (débito) por situação do título, com o número de títulos ao lado de cada barra.</p>
+    <h2>Situação dos títulos originados no período</h2>
+    <p class="lede">Valor de origem (faturamento ou adiantamento) por situação do título, com o número de títulos ao lado de cada barra.</p>
     <div id="cSit"></div>
     <div style="margin-top:18px">
       <h2 style="font-size:15px">Saldo em aberto por antiguidade</h2>
@@ -736,7 +736,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   <h2>Como a conciliação contábil é feita</h2>
   <ol class="steps">
     <li><b>Chave:</b> o número do título é extraído do histórico de cada lançamento (<code>FAT CF NF-</code>, <code>BX DESC NF-</code>, <code>BX TIT-</code>, <code>COMP</code>, <code>DEV. REF NF-</code>, <code>CANC. LIQ.</code>, retenções <code>ISS/IRRF … NF</code>). Todos os lançamentos do mesmo título são somados.</li>
-    <li><b>Situação do título faturado no período:</b> liquidado (débito = créditos), baixa parcial, em aberto, ou crédito maior que débito. Este último indica baixa em excesso ou em duplicidade, por exemplo devolução + compensação da mesma nota.</li>
+    <li><b>Situação do título originado no período:</b> a origem é o faturamento (débito) ou o adiantamento de cliente, RA (crédito, <code>AD CLI-…-DOC -10JUL19</code>). O título fica liquidado quando as baixas e compensações zeram a origem; senão, baixa parcial, em aberto, ou baixa maior que a origem, que indica excesso ou duplicidade, por exemplo devolução + compensação da mesma nota.</li>
+    <li><b>Adiantamentos (RA):</b> o número do RA (ex.: <code>10JUL19-2</code>) aparece cortado no histórico do adiantamento, porque o histórico do Protheus tem 40 caracteres. Por isso o RA é ligado às compensações (<code>COMP 10JUL19-2 …</code>) pela data do documento + Classe de Valor do cliente.</li>
     <li><b>Títulos de períodos anteriores:</b> baixas de notas que não foram faturadas no período analisado. Elas reduzem o saldo que veio do período anterior; confira com a posição de títulos a receber (FINR130) do mês anterior.</li>
     <li><b>Prova do saldo:</b> com os saldos do balancete, o sistema confere saldo inicial + débitos − créditos = saldo final e mostra quanto do saldo final são títulos do período e quanto vem de períodos anteriores.</li>
     <li><b>Antiguidade:</b> calculada pela data do faturamento até a data-base, que é o último lançamento do razão.</li>
@@ -840,6 +841,8 @@ function parseRaz(f){
 }
 function parseHist(h){
   let m;
+  if(m=h.match(/^AD\.?\s*CLI\b.*?DOC\s*-?\s*(\d{2}[A-Z]{3}\d{2})(?:-?(\d+))?/i)) return {ev:'ADT',pref:null,num:null,ra:m[1].toUpperCase(),parc:m[2]||''};
+  if(m=h.match(/^COMP\s+(\d{2}[A-Z]{3}\d{2})(?:-?(\d+))?\s/i)) return {ev:'COMP',pref:null,num:null,ra:m[1].toUpperCase(),parc:m[2]||''};
   if(m=h.match(/^BX DESC NF-(\d{6,9})-(\w{1,3})-/)) return {ev:'BX DESC',pref:m[2],num:+m[1],parc:''};
   if(m=h.match(/^BX TIT-(\d{6,9})-(\w*)-/)) return {ev:'BX TIT',pref:null,num:+m[1],parc:m[2].replace(/^0+/,'')};
   if(m=h.match(/^COMP\s+(\w{3})(\d{9})(\w{0,2})\s*(NF|NCC|RA|DP|FT|BOL|\w{2,3})?/)) return {ev:'COMP',pref:m[1],num:+m[2],parc:(m[3]||'').replace(/^0+/,'')};
@@ -965,7 +968,7 @@ const STATUS = {
   'Liquidado c/ diferença':{c:'var(--just)',i:'ⓘ'},
   'Em aberto':{c:'var(--pos)',i:'○'},
   'Baixa parcial':{c:'var(--div)',i:'◐'},
-  'Crédito maior que débito':{c:'var(--critical)',i:'!'},
+  'Baixa maior que a origem':{c:'var(--critical)',i:'!'},
   'Débito sem faturamento':{c:'var(--serious)',i:'⚠'},
   'Título de período anterior':{c:'var(--neutral)',i:'↩'},
   'Sem título identificado':{c:'var(--serious)',i:'?'},
@@ -1188,7 +1191,7 @@ function mountTable(root,cfg){
   const sub=()=>T().label+' · '+(desc().join(' · ')||'Sem filtros');
   const fname=ext=>`${T().file}.${ext}`;
   const totals=()=>T().cols.map(c=>c.m&&!c.nt?sumBy(cur,r=>c.v(r)||0):null);
-  const stColor=s=>({'Pendente':[200,40,40],'Crédito maior que débito':[200,40,40],'Atenção':[200,100,40],'Débito sem faturamento':[200,100,40],'Sem título identificado':[200,100,40],'Divergente':[140,60,190],'Baixa parcial':[140,60,190],'Em aberto':[37,125,224],'Conciliado':[0,108,16],'Conciliado c/ justificativa':[37,125,224],'Liquidado':[0,108,16],'Liquidado c/ diferença':[37,125,224]})[s]||[110,110,110];
+  const stColor=s=>({'Pendente':[200,40,40],'Baixa maior que a origem':[200,40,40],'Atenção':[200,100,40],'Débito sem faturamento':[200,100,40],'Sem título identificado':[200,100,40],'Divergente':[140,60,190],'Baixa parcial':[140,60,190],'Em aberto':[37,125,224],'Conciliado':[0,108,16],'Conciliado c/ justificativa':[37,125,224],'Liquidado':[0,108,16],'Liquidado c/ diferença':[37,125,224]})[s]||[110,110,110];
   const EXP={
     csv(){const cols=T().cols,q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
       const lines=[cols.map(c=>q(c.h)).join(';'),...cur.map(r=>cols.map(c=>q(fmtCell(c,r))).join(';'))];
@@ -1248,6 +1251,8 @@ function mountTable(root,cfg){
 // ================== conciliação contábil (somente razão) ==================
 function nameOf(h){
   let m;
+  if(m=h.match(/^AD\.?\s*CLI-(.*?)-DOC/i)) return m[1];
+  if(m=h.match(/^COMP\s+\d{2}[A-Z]{3}\d{2}\S*\s+\d{3}\s+(.*)$/i)) return m[1];
   if(m=h.match(/^(?:FAT\s+\w*\s*NF|BX DESC NF)-\d+-\w+-(.*)$/)) return m[1];
   if(m=h.match(/^BX TIT-\d+-\w*-(.*)$/)) return m[1];
   if(m=h.match(/^COMP\s+\S+\s+(?:NF|NCC|RA|DP|FT)?\s*\d{2}\s+(.*)$/)) return m[1];
@@ -1257,19 +1262,20 @@ function nameOf(h){
   return '';
 }
 const AGE=[['0–30 dias',30],['31–60 dias',60],['61–90 dias',90],['91–180 dias',180],['Mais de 180 dias',1e9]];
-const EVLBL={FAT:'Faturamento',DEV:'Devolução','BX DESC':'Baixa (BX DESC)','BX TIT':'Baixa (BX TIT)',COMP:'Compensação','CANC LIQ':'Cancelamento de baixa',OUTROS:'Outros'};
+const EVLBL={ADT:'Adiantamento (RA)',FAT:'Faturamento',DEV:'Devolução','BX DESC':'Baixa (BX DESC)','BX TIT':'Baixa (BX TIT)',COMP:'Compensação','CANC LIQ':'Cancelamento de baixa',OUTROS:'Outros'};
 
 function contabil(R){
   const byKey=new Map(), noKey=[];
   R.forEach(r=>{
     r.name=nameOf(r.hist).trim();
     if(/^(ISS|IRRF|PIS|COFINS|CSLL|INSS|CSRF)\b/i.test(r.hist)) r.ret=true;
-    if(r.num==null){noKey.push(r);return}
-    const k=String(r.num);
-    if(!byKey.has(k)) byKey.set(k,{key:k,num:r.num,lines:[],D:0,C:0,Dfat:0,fatDt:null,fil:null,serie:null,cvs:new Set(),names:{},evs:new Set(),flags:[]});
+    if(r.num==null&&!r.ra){noKey.push(r);return}
+    const k=r.ra?`RA ${r.ra}|${r.cv||''}`:String(r.num);
+    if(!byKey.has(k)) byKey.set(k,{key:k,num:r.ra?'RA '+r.ra:r.num,adt:!!r.ra,lines:[],D:0,C:0,Dfat:0,fatDt:null,fil:null,serie:null,cvs:new Set(),names:{},evs:new Set(),flags:[]});
     const t=byKey.get(k); t.lines.push(r); r.t=t;
     t.D+=r.deb; t.C+=r.cred; t.evs.add(r.ev); if(r.cv&&!r.ret) t.cvs.add(r.cv);
     if(r.name) t.names[r.name]=(t.names[r.name]||0)+(r.ev==='FAT'?10:1);
+    if(r.ev==='ADT'){t.Dfat+=r.cred; if(!t.fatDt||r.dt<t.fatDt)t.fatDt=r.dt; t.fil=r.fil;}
     if(r.ev==='FAT'){t.Dfat+=r.deb; if(!t.fatDt||r.dt<t.fatDt)t.fatDt=r.dt; t.fil=r.fil; t.serie=r.pref;}
     if(!t.fil) t.fil=r.fil; if(!t.serie&&r.pref) t.serie=r.pref;
   });
@@ -1279,29 +1285,29 @@ function contabil(R){
   const days=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
   T.forEach(t=>{
     t.D=Math.round(t.D*100)/100; t.C=Math.round(t.C*100)/100; t.Dfat=Math.round(t.Dfat*100)/100;
-    t.saldo=Math.round((t.D-t.C)*100)/100;
+    t.saldo=Math.round((t.D-t.C)*100)/100; t.open=t.adt?-t.saldo:t.saldo; t.opp=t.adt?t.D:t.C;
     t.nome=Object.entries(t.names).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).find(Boolean)||'';
     t.cv=[...t.cvs][0]||'';
     const z=Math.abs(t.saldo)<0.005;
     if(t.noKey) t.st='Sem título identificado';
-    else if(t.Dfat>0) t.st= z?'Liquidado' : (t.C>0.005&&Math.abs(t.saldo)<=Math.min(100,t.Dfat*0.01))?'Liquidado c/ diferença' : t.saldo<0?'Crédito maior que débito' : t.C<0.005?'Em aberto' : 'Baixa parcial';
-    else t.st= z?'Estorno (efeito zero)' : t.saldo<0?'Título de período anterior' : 'Débito sem faturamento';
+    else if(t.Dfat>0) t.st= z?'Liquidado' : (t.opp>0.005&&Math.abs(t.open)<=Math.min(100,t.Dfat*0.01))?'Liquidado c/ diferença' : t.open<0?'Baixa maior que a origem' : t.opp<0.005?'Em aberto' : 'Baixa parcial';
+    else t.st= z?'Estorno (efeito zero)' : (t.adt||t.saldo<0)?'Título de período anterior' : 'Débito sem faturamento';
     if(t.noKey&&t.lines[0].ret) t.st='Sem título identificado';
     // flags
     const has=e=>t.evs.has(e);
-    if(t.st==='Crédito maior que débito'&&has('DEV')&&(has('COMP')||has('BX TIT')||has('BX DESC'))) t.flags.push({k:'dupdev',t:'Devolução e baixa/compensação da mesma nota: crédito em duplicidade (provável NCC compensada sem débito em Clientes; revisar LP 596).'});
-    else if(t.st==='Crédito maior que débito') t.flags.push({k:'excesso',t:`Créditos superam o faturamento em ${num(-t.saldo)}: baixa em excesso ou lançada em duplicidade.`});
+    if(t.st==='Baixa maior que a origem'&&has('DEV')&&(has('COMP')||has('BX TIT')||has('BX DESC'))) t.flags.push({k:'dupdev',t:'Devolução e baixa/compensação da mesma nota: crédito em duplicidade (provável NCC compensada sem débito em Clientes; revisar LP 596).'});
+    else if(t.st==='Baixa maior que a origem') t.flags.push({k:'excesso',t:`Baixas/compensações superam a origem do título em ${num(-t.open)}: baixa em excesso ou lançada em duplicidade.`});
     if(t.lines.some(r=>/^DEV\.?\s?REM/i.test(r.hist))&&t.Dfat<0.005) t.flags.push({k:'rem',t:'Devolução de remessa creditando Clientes sem faturamento correspondente: verificar se a remessa original debitou a conta.'});
-    if(t.st==='Liquidado c/ diferença') t.flags.push({k:'difp',t: t.saldo<0?`Créditos ${num(-t.saldo)} acima do faturado: provável juros/multa baixados na conta Clientes (deveriam ir para receita financeira).`:`Faltam ${num(t.saldo)} para liquidar: provável desconto/abatimento não contabilizado na conta Clientes.`});
+    if(t.st==='Liquidado c/ diferença') t.flags.push({k:'difp',t: t.adt?`Diferença de ${num(Math.abs(t.open))} entre o adiantamento e as compensações.`:t.saldo<0?`Créditos ${num(-t.saldo)} acima do faturado: provável juros/multa baixados na conta Clientes (deveriam ir para receita financeira).`:`Faltam ${num(t.saldo)} para liquidar: provável desconto/abatimento não contabilizado na conta Clientes.`});
     if(t.cvs.size>1) t.flags.push({k:'cv',t:`Classe de valor diferente entre os lançamentos do título (${[...t.cvs].join(', ')}).`});
     t.lines.filter(r=>r.ev==='CANC LIQ').forEach(c=>{if(!t.lines.some(r=>r!==c&&cents(r.cred)===cents(c.deb)&&c.deb>0)) t.flags.push({k:'canc',t:`Cancelamento de baixa (${num(c.deb)}) sem baixa de mesmo valor no período.`})});
     const seen={};t.lines.filter(r=>r.ev!=='BX DESC').forEach(r=>{const k=[r.ev,r.dt,cents(r.val),r.hist].join('|');(seen[k]=seen[k]||[]).push(r)});
     const nCanc=v=>t.lines.filter(r=>r.ev==='CANC LIQ'&&cents(r.deb)===v).length;
     Object.values(seen).filter(a=>a.length-(a[0].val>0?nCanc(cents(a[0].val)):0)>1).forEach(a=>{t.flags.push({k:'dupl',t:`${a.length} lançamentos idênticos (${EVLBL[a[0].ev]||a[0].ev}, ${fdt(a[0].dt)}, ${num(Math.abs(a[0].val))}): possível duplicidade.`});a.forEach(r=>r.dupl=true)});
     if(t.st==='Débito sem faturamento') t.flags.push({k:'debsf',t:'Débito na conta sem faturamento do título no período: verificar a origem do lançamento.'});
-    if(t.st==='Título de período anterior') t.flags.push({k:'ant',t:'Baixa de título faturado antes do período: reduz o saldo que veio do período anterior.'});
-    t.obs=t.flags.map(f=>f.t).join(' ')|| ({'Liquidado':'Faturamento totalmente baixado no período.','Em aberto':'Faturado e ainda sem baixa: compõe o saldo da conta.','Baixa parcial':`Baixado parcialmente; resta ${num(t.saldo)} em aberto.`,'Estorno (efeito zero)':'Lançamentos do título se anulam no período.','Sem título identificado':'Histórico sem número de título reconhecível: conferir manualmente.'}[t.st]||'');
-    if(t.saldo>0.005&&t.fatDt){t.dias=days(t.fatDt,dataBase);t.faixa=AGE.find(a=>t.dias<=a[1])[0];} else {t.dias=null;t.faixa='';}
+    if(t.st==='Título de período anterior') t.flags.push({k:'ant',t:t.adt?'Compensação de adiantamento (RA) recebido antes do período: reduz o saldo que veio do período anterior.':'Baixa de título faturado antes do período: reduz o saldo que veio do período anterior.'});
+    t.obs=t.flags.map(f=>f.t).join(' ')|| ({'Liquidado':t.adt?'Adiantamento (RA) totalmente compensado no período.':'Faturamento totalmente baixado no período.','Em aberto':t.adt?'Adiantamento (RA) ainda sem compensação: compõe o saldo da conta.':'Faturado e ainda sem baixa: compõe o saldo da conta.','Baixa parcial':`Baixado parcialmente; resta ${num(t.open)} em aberto.`,'Estorno (efeito zero)':'Lançamentos do título se anulam no período.','Sem título identificado':'Histórico sem número de título reconhecível: conferir manualmente.'}[t.st]||'');
+    if(t.open>0.005&&t.fatDt){t.dias=days(t.fatDt,dataBase);t.faixa=AGE.find(a=>t.dias<=a[1])[0];} else {t.dias=null;t.faixa='';}
   });
   R.forEach(r=>{ const o=[]; if(!r.cv) o.push('Sem classe de valor.'); if(r.dupl) o.push('Lançamento repetido no mesmo título.'); r.cobs=o.join(' ')||r.t.obs; });
   return {T,dataBase};
@@ -1358,8 +1364,8 @@ function renderContabil(rfs,SI,SF){
   const D=sumBy(R,r=>r.deb), C=sumBy(R,r=>r.cred);
   const per=T.filter(t=>t.Dfat>0), ant=T.filter(t=>t.Dfat<=0);
   const fat=sumBy(per,t=>t.Dfat), liq=sumBy(per.filter(t=>t.st==='Liquidado'),t=>t.Dfat);
-  const abertos=per.filter(t=>t.saldo>0.005&&t.st!=='Liquidado c/ diferença'), sAberto=sumBy(abertos,t=>t.saldo);
-  const excesso=per.filter(t=>t.st==='Crédito maior que débito'), sExc=sumBy(excesso,t=>t.saldo);
+  const abertos=per.filter(t=>t.open>0.005&&t.st!=='Liquidado c/ diferença'), sAberto=sumBy(abertos,t=>t.open), sAbertoS=sumBy(abertos,t=>t.saldo);
+  const excesso=per.filter(t=>t.st==='Baixa maior que a origem'), sExc=sumBy(excesso,t=>t.saldo);
   const pdif=per.filter(t=>t.st==='Liquidado c/ diferença'), sPdif=sumBy(pdif,t=>t.saldo);
   const sAnt=sumBy(ant,t=>t.saldo);
   const flagged=T.filter(t=>t.flags.some(f=>!['ant','difp'].includes(f.k))||t.st==='Sem título identificado');
@@ -1368,7 +1374,7 @@ function renderContabil(rfs,SI,SF){
   const prova = SI==null? 'Informe o saldo inicial para a prova do saldo' : SF==null? `Saldo final calculado: ${brl(SFc)}` : Math.abs(dif)<0.01? '<span class="good">✓ Prova do saldo fecha com o balancete</span>' : `<span style="color:var(--critical)">⚠ Diferença com o balancete: ${brl(dif)}</span>`;
   document.getElementById('cKpis').innerHTML=`
    <div class="kpi"><div class="lbl">Movimento líquido do período</div><div class="val">${short(D-C)}</div><div class="note">${prova}</div></div>
-   <div class="kpi"><div class="lbl">Títulos faturados no período</div><div class="val">${per.length.toLocaleString('pt-BR')}</div><div class="note">${short(fat)} · <span class="good">${fat?(liq/fat*100).toLocaleString('pt-BR',{maximumFractionDigits:1}):0}% liquidado</span></div></div>
+   <div class="kpi"><div class="lbl">Títulos originados no período</div><div class="val">${per.length.toLocaleString('pt-BR')}</div><div class="note">${short(fat)} · <span class="good">${fat?(liq/fat*100).toLocaleString('pt-BR',{maximumFractionDigits:1}):0}% liquidado</span></div></div>
    <div class="kpi"><div class="lbl">Saldo em aberto dos títulos do período</div><div class="val">${short(sAberto)}</div><div class="note">${abertos.length.toLocaleString('pt-BR')} títulos em aberto ou parciais</div></div>
    <div class="kpi"><div class="lbl">Pontos de atenção</div><div class="val" style="color:${flagged.length?'var(--critical)':'var(--goodtext)'}">${flagged.length?short(attVal):'Nenhum'}</div><div class="note">${flagged.length} título(s) ou lançamento(s)</div></div>`;
 
@@ -1379,21 +1385,21 @@ function renderContabil(rfs,SI,SF){
   p+=row('= Saldo final calculado',SFc,{b:1});
   if(SF!=null){p+=row('Saldo final do balancete',SF)+`<tr><td>Diferença</td><td class="n" style="font-weight:650;color:${Math.abs(dif||0)<0.01?'var(--goodtext)':'var(--critical)'}">${dif==null?'—':num(dif)}${dif!=null&&Math.abs(dif)<0.01?' ✓':''}</td></tr>`;}
   p+='<tr><th style="padding-top:16px">Composição do saldo final</th><th class="n" style="padding-top:16px">R$</th></tr>';
-  p+=row(`Títulos do período em aberto ou parciais (${abertos.length})`,sAberto);
-  if(excesso.length) p+=row(`Títulos com crédito maior que débito (${excesso.length}) ⚠`,sExc,{sign:1});
+  p+=row(`Títulos do período em aberto ou parciais (${abertos.length})`,sAbertoS,{sign:1});
+  if(excesso.length) p+=row(`Títulos com baixa maior que a origem (${excesso.length}) ⚠`,sExc,{sign:1});
   if(pdif.length) p+=row(`Pequenas diferenças em títulos liquidados (${pdif.length})`,sPdif,{sign:1});
   if(SI!=null){ p+=row(`Saldo vindo de períodos anteriores (saldo inicial ${ant.length?'− baixas de títulos anteriores':''})`,SI+sAnt); p+=row('= Saldo final',SFc,{b:1}); }
   else { p+=row(`Baixas de títulos de períodos anteriores e outros (${ant.length})`,sAnt,{sign:1}); p+=row('= Movimento líquido do período',D-C,{b:1}); p+=`<tr><td colspan="2" class="muted">Sem o saldo inicial, a composição mostra só o movimento do período. Informe os saldos do balancete na tela inicial para fechar a prova.</td></tr>`; }
   document.getElementById('cProva').innerHTML=p;
 
   // situação chart
-  const so=['Liquidado','Liquidado c/ diferença','Baixa parcial','Em aberto','Crédito maior que débito'];
+  const so=['Liquidado','Liquidado c/ diferença','Baixa parcial','Em aberto','Baixa maior que a origem'];
   drawBars('cSit',so.map(s=>({label:`${STATUS[s].i} ${s}`,color:STATUS[s].c,n:per.filter(t=>t.st===s).length,v:sumBy(per.filter(t=>t.st===s),t=>t.Dfat)})).filter(r=>r.n),'títulos');
   document.getElementById('cAgeLede').textContent=`Saldo dos títulos do período em aberto, pela data do faturamento até ${fdt(dataBase)}.`;
   drawBars('cAge',AGE.map(([l])=>({label:l,color:'var(--pos)',n:abertos.filter(t=>t.faixa===l).length,v:sumBy(abertos.filter(t=>t.faixa===l),t=>t.saldo)})).filter(r=>r.n),'títulos');
 
   // clientes
-  const cl={};abertos.forEach(t=>{const k=t.cv||t.nome||'—';cl[k]=cl[k]||{cv:t.cv,nomes:{},n:0,v:0};cl[k].n++;cl[k].v+=t.saldo;if(t.nome)cl[k].nomes[t.nome]=(cl[k].nomes[t.nome]||0)+1});
+  const cl={};abertos.forEach(t=>{const k=t.cv||t.nome||'—';cl[k]=cl[k]||{cv:t.cv,nomes:{},n:0,v:0};cl[k].n++;cl[k].v+=t.open;if(t.nome)cl[k].nomes[t.nome]=(cl[k].nomes[t.nome]||0)+1});
   const cle=Object.values(cl).sort((a,b)=>b.v-a.v); const top=cle.slice(0,10);
   document.getElementById('cCli').innerHTML='<tr><th>Cliente</th><th>Classe valor</th><th class="n">Títulos</th><th class="n">Saldo em aberto</th></tr>'+
     top.map(c=>`<tr><td>${esc(Object.entries(c.nomes).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0]||'—')}</td><td class="muted">${esc(c.cv||'—')}</td><td class="n">${c.n}</td><td class="n">${num(c.v)}</td></tr>`).join('')+
@@ -1408,8 +1414,8 @@ function renderContabil(rfs,SI,SF){
   const byFlag=k=>T.filter(t=>t.flags.some(f=>f.k===k));
   const cards=[];
   if(SF!=null&&SI!=null&&Math.abs(dif)>=0.01) cards.push({t:'Saldo final não fecha com o balancete',v:Math.abs(dif),q:`Calculado ${brl(SFc)} × balancete ${brl(SF)}`,p:'<p>Saldo inicial + débitos − créditos do razão não chega ao saldo final informado. Pode faltar mês de razão, haver lançamento fora do período ou o saldo informado estar errado.</p>',a:'Conferir os saldos do balancete (CTBR040) e se o razão cobre todo o período.'});
-  if(excesso.length){const dd=byFlag('dupdev');cards.push({t:'Títulos com crédito maior que débito',v:-sExc,q:`${excesso.length} título(s)${dd.length?` · ${dd.length} com devolução + baixa/compensação`:''}`,
-    p:list(excesso,t=>`${tl(t)} · faturado ${num(t.Dfat)} · créditos ${num(t.C)} · excesso ${num(-t.saldo)}`),
+  if(excesso.length){const dd=byFlag('dupdev');cards.push({t:'Títulos com baixa maior que a origem',v:sumBy(excesso,t=>-t.open),q:`${excesso.length} título(s)${dd.length?` · ${dd.length} com devolução + baixa/compensação`:''}`,
+    p:list(excesso,t=>`${tl(t)} · origem ${num(t.Dfat)} · baixas ${num(t.opp)} · excesso ${num(-t.open)}`),
     a:dd.length?'A devolução já creditou Clientes e a compensação com a NCC creditou de novo. Revisar o <b>LP 596</b> (sequência NCC), reprocessar a contabilização e ajustar o período.':'Conferir as baixas do título: valor baixado acima do faturado ou baixa lançada duas vezes.'});}
   if(pdif.length) cards.push({cls:'div',t:'Pequenas diferenças em títulos liquidados',v:sumBy(pdif,t=>Math.abs(t.saldo)),q:`${pdif.length} título(s) · diferença até 1% do faturado`,p:list(pdif,t=>`${tl(t)} · ${t.saldo<0?'crédito a maior':'falta'} ${num(Math.abs(t.saldo))}`),a:'Normalmente juros, multa ou desconto lançados na conta Clientes. Revisar o LP de baixa para levar esses valores às contas de resultado.'});
   const dsf=T.filter(t=>t.st==='Débito sem faturamento');
@@ -1427,7 +1433,7 @@ function renderContabil(rfs,SI,SF){
     : `<div class="okbox"><b class="good">✓ Nenhum ponto de atenção.</b> Todos os títulos estão consistentes.</div>`;
 
   // detail
-  const ST_T=['Em aberto','Baixa parcial','Liquidado','Liquidado c/ diferença','Crédito maior que débito','Débito sem faturamento','Título de período anterior','Estorno (efeito zero)','Sem título identificado'];
+  const ST_T=['Em aberto','Baixa parcial','Liquidado','Liquidado c/ diferença','Baixa maior que a origem','Débito sem faturamento','Título de período anterior','Estorno (efeito zero)','Sem título identificado'];
   const tituloTxt=t=>t.num!=null?`${t.num}${t.serie?'-'+t.serie:''}`:'—';
   mountTable(document.getElementById('tblCont'),{title:()=>title,tabs:[
     {label:'Por título',rows:T.sort((a,b)=>(a.fatDt||a.lines[0].dt).localeCompare(b.fatDt||b.lines[0].dt)),file:'conciliacao_contabil_titulos',sheet:'Titulos',
